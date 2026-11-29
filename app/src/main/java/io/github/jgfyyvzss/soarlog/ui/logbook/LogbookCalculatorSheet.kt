@@ -194,7 +194,7 @@ fun LogbookCalculatorSheet(gliderId: String, day: LocalDate?, onDismiss: () -> U
                 }
             }
 
-            // A small spreadsheet, like the sum on paper: each row's flights and hours, then the total.
+            // A small spreadsheet, like the sum on paper: each row's hours and flights, then the total between two lines.
             val c = vm.calc()
             TableRow(
                 label = { },
@@ -210,6 +210,7 @@ fun LogbookCalculatorSheet(gliderId: String, day: LocalDate?, onDismiss: () -> U
                 flights = { Text(c?.newFlights?.toString() ?: "", fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) },
                 hours = { Text(c?.let { HoursFormat.format(it.newMinutes, display) } ?: "?", fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth()) },
             )
+            HorizontalDivider()
             Text(
                 g.logbookTotalDate?.let { stringResource(R.string.logbook_before_dated, LocalDate.parse(it).shortText()) }
                     ?: stringResource(R.string.logbook_before_none),
@@ -254,13 +255,13 @@ fun LogbookCalculatorSheet(gliderId: String, day: LocalDate?, onDismiss: () -> U
     }
 }
 
-/** One row of the table: a label, then the flights and hours columns, which line up on every row. */
+/** One row of the table: a label, then the hours and flights columns, as a GFA logbook has them, lined up on every row. */
 @Composable
 private fun TableRow(label: @Composable () -> Unit, flights: @Composable () -> Unit, hours: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1.1f)) { label() }
-        Box(Modifier.weight(0.9f)) { flights() }
         Box(Modifier.weight(1.2f)) { hours() }
+        Box(Modifier.weight(0.9f)) { flights() }
     }
 }
 

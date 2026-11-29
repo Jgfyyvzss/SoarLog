@@ -45,8 +45,8 @@ import io.github.jgfyyvzss.soarlog.ui.flights.FlightListScreen
 import io.github.jgfyyvzss.soarlog.ui.gliders.GliderEditScreen
 import io.github.jgfyyvzss.soarlog.ui.gliders.GliderListScreen
 import io.github.jgfyyvzss.soarlog.ui.home.HomeScreen
+import io.github.jgfyyvzss.soarlog.ui.igc.IgcChooseScreen
 import io.github.jgfyyvzss.soarlog.ui.igc.IgcImportScreen
-import io.github.jgfyyvzss.soarlog.ui.igc.rememberIgcPicker
 import io.github.jgfyyvzss.soarlog.ui.lxnav.LoggerScreen
 import io.github.jgfyyvzss.soarlog.ui.ogn.OgnResultsScreen
 import io.github.jgfyyvzss.soarlog.ui.ogn.OgnReviewScreen
@@ -76,6 +76,8 @@ import kotlinx.serialization.Serializable
 @Serializable object ClubsRoute
 @Serializable object LaunchTypesRoute
 @Serializable object IgcImportRoute
+/** From IGC on Home: Choose file, then the received IGC files. */
+@Serializable object IgcChooseRoute
 /** [forUpload] sends the downloaded file to the WeGlide upload screen instead of the logbook import. */
 @Serializable data class LoggerRoute(val forUpload: Boolean = false)
 @Serializable object UploadRoute
@@ -140,6 +142,7 @@ private fun MainScreens() {
         destination?.hasRoute(SpreadsheetsRoute::class) == true -> R.string.title_spreadsheets
         destination?.hasRoute(PdfRoute::class) == true -> R.string.settings_pdf
         destination?.hasRoute(IgcImportRoute::class) == true -> R.string.home_from_igc
+        destination?.hasRoute(IgcChooseRoute::class) == true -> R.string.home_from_igc
         destination?.hasRoute(LoggerRoute::class) == true -> R.string.home_from_logger
         destination?.hasRoute(UploadRoute::class) == true -> R.string.home_upload
         destination?.hasRoute(OgnSearchRoute::class) == true -> R.string.home_from_ogn
@@ -157,7 +160,6 @@ private fun MainScreens() {
         else -> null
     }
 
-    val pickIgc = rememberIgcPicker()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -198,7 +200,7 @@ private fun MainScreens() {
             composable<HomeRoute> {
                 HomeScreen(
                     onNewFlight = { nav.navigate(FlightEditRoute()) },
-                    onFromIgc = pickIgc,
+                    onFromIgc = { nav.navigate(IgcChooseRoute) },
                     onFromLogger = { nav.navigate(LoggerRoute()) },
                     onFromOgn = { nav.navigate(OgnSearchRoute) },
                     onUpload = { nav.navigate(UploadRoute) },
@@ -239,6 +241,7 @@ private fun MainScreens() {
             }
             composable<LoggerRoute> { LoggerScreen(forUpload = it.toRoute<LoggerRoute>().forUpload, onDone = { nav.popBackStack() }) }
             composable<UploadRoute> { UploadScreen(onFromLogger = { nav.navigate(LoggerRoute(forUpload = true)) }) }
+            composable<IgcChooseRoute> { IgcChooseScreen() }
             composable<IgcImportRoute> {
                 IgcImportScreen(
                     onImport = { i -> nav.navigate(FlightEditRoute(igcSegment = i)) },

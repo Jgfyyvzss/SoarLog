@@ -53,6 +53,8 @@
     <string name="igc_status_weglide_done">WeGlide: uploaded ✓</string>
     <string name="igc_status_weglide_done_id">WeGlide: uploaded ✓ (flight %1$s)</string>
     <string name="igc_log_flight">Log flight</string>
+    <string name="igc_received_hint">Kept on this phone for 7 days (the newest 20). Tap one to log its flights again, for example after closing the flight form. A file manager finds them in Android/media/%1$s.</string>
+    <string name="igc_received_none">No IGC files received yet.</string>
     <string name="igc_all_logged">All flights in this file are in the logbook.</string>    <!-- Filter -->
     <string name="filter_button">Filter</string>
     <string name="filter_title">Filter flights</string>

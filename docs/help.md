@@ -8,7 +8,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 
 ## Home
 - **New flight:** opens a blank flight form.
-- **From IGC:** pick an IGC file to pre-fill a flight (also opens when another app shares an IGC file).
+- **From IGC:** **Choose file** to pick an IGC file and pre-fill a flight, or tap one of the **Received IGC files** (kept for 7 days) to log it again, for example after closing the flight form; **Remove from phone**. A file shared by another app opens directly.
 - **From logger:** download a flight from an LXNAV logger over Bluetooth.
 - **From OGN:** fetch a day's glider flights at an airfield from OGN Flightbook.
 - **Upload to WeGlide:** send an IGC file to WeGlide.

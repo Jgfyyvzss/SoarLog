@@ -53,6 +53,8 @@
     <string name="igc_status_weglide_done">WeGlide: hochgeladen ✓</string>
     <string name="igc_status_weglide_done_id">WeGlide: hochgeladen ✓ (Flug %1$s)</string>
     <string name="igc_log_flight">Flug eintragen</string>
+    <string name="igc_received_hint">Werden 7 Tage auf diesem Telefon aufbewahrt (die neuesten 20). Tippen Sie auf eine Datei, um ihre Flüge erneut einzutragen, zum Beispiel nach dem Schließen des Flugformulars. Ein Dateimanager findet sie unter Android/media/%1$s.</string>
+    <string name="igc_received_none">Noch keine IGC-Dateien empfangen.</string>
     <string name="igc_all_logged">Alle Flüge dieser Datei sind im Flugbuch.</string>
     <!-- Filter -->
     <string name="filter_button">Filter</string>
