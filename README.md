@@ -5,22 +5,18 @@ A pilot flight logbook for gliding.
 [Basic Help](docs/help.md)
 
 ## Why:
-I have been using a Memento database to record my flights. It works very well but it uses a cloud service to sync data and the export option is adequate, but not great. The free version has limitations on filtering that were a minor nuisance.  
-I entered my flights into Memento when I finished flying, then transferred them to my paper logbook sometime later. 
-I wanted to drop the paper logbook and double handling.
+I wanted to ditch my paper logbook and the double handling I was doing keeping both a digital (Memento database) and paper logbook.  
 
 I don't see the need to pay for something just to keep a simple record of flights.  
-Using a hosted service or an app that doesn't make it easy to move my data elsewhere is not on my agenda at all!
-
-Yes, this is all about me. But if it's useful to you, all the better.
+Using a hosted service or an app that silos my data is not on my agenda at all! It's my data, I want complete control over it and I want it to be durable and portable.
 
 ## What it does:
 * Provides a quick and easy place to log flights.
 * Your data is yours to do with as you like. You will not lose access to your data even if the app ceases to exist (subject to you maintaining backups).
   * Data is stored internally in an open SQLite database.
-  * Full backup and restore via text based JSON ensures you can always reinstall the app and get back to where you were.
+  * Full backup and restore via text based JSON ensures you can always reinstall the app and get back to exactly where you were.
   * All log data can be exported to CSV for easy transfer to spreadsheets or other systems.
-  * Backup can be manual or scheduled by time or number of new records.
+  * Backup can be manual or scheduled by time and/or number of new records.
   * Backups can be saved to any available location, including Drive, Dropbox etc.
   * Inbuilt ability to write your logbook to PDF styled to match your paper logbook. Templates can be created to match most standard books (Generic and GAus included).
 * Provides dropdown lists for Gliders, Airfields and Clubs, with configurable defaults per airfield.
@@ -28,9 +24,10 @@ Yes, this is all about me. But if it's useful to you, all the better.
 * Can be configured to save Landing place. Useful for compliance with some jurisdiction rules.
 * Automatically selects the launch airfield and optionally the landing airfield (relies on airfield location being set).
 * Select IGC file to automatically create a log record.
-* Send the selected IGC file to WeGlide.
 * Select an IGC file from an LXNav bluetooth enabled device (Nano, S100 etc)
-* Time calculator to make filling in aircraft logbook easier. Provides last known AC logbook total + current day total. Last known total can be updated from the paper logbook to give the correct running total. For single user private gliders this will probably stay in sync with the glider logbook. For club and syndicate gliders you simply enter the last figure from the logbook and the app provides the new running total.
+* Send the selected IGC file to WeGlide.
+* Downloaded IGC files are saved to your device for 7 days, then deleted.
+* An Aircraft time calculator makes filling in aircraft logbook easier. Provides last known AC logbook total + current day total. Last known total can be updated from the paper logbook to give the correct running total. For single user private gliders this will probably stay in sync with the glider logbook. For club and syndicate gliders you simply enter the last figure from the logbook and the app provides the new running total.
 * Configurable filtering and sorting. Want to know how many hours you've flown a specific glider from a specific airfield? Need to report your past year's instructing hours?
 * International language support. German available now, others can be easily created.
 * Reasonably secure witness system. Witness simply takes a selfy and fills in their member/pilot/instructor number. The app encodes that and signs the record cryptographically. If the record is later edited it remains but is clearly flagged as edited since witnessed. From what I've seen this should be quite compliant in most jursidictions. Up to you to determine if it is in yours.
