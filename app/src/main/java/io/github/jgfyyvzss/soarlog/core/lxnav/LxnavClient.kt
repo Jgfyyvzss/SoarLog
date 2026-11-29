@@ -100,13 +100,12 @@ data class LxnavFile(val name: String, val date: LocalDate?, val startUtc: Local
  * The logbook entry numbers to read next, newest first, after the [alreadyRead] newest of [count]; empty when every
  * entry has been read. The only place that knows which end of the logbook is the newest.
  *
- * Assumed (pilot, 2026-11-18, not yet confirmed on the S100): entry 1 is the newest, so pages run 1 to 8, 9 to 16
- * and so on. If entry 1 proves to be the oldest, this becomes `(count - alreadyRead - PAGE + 1).coerceAtLeast(1)..
- * (count - alreadyRead)`; nothing else changes, since the list on screen is sorted by start time either way.
+ * The S100 lists its flights oldest first (pilot's test, 2026-11-29): entry [count] is the newest, so with 20 entries
+ * the pages are 13 to 20, 5 to 12, then 1 to 4. The list on screen is sorted by start time either way.
  */
 fun logbookPage(count: Int, alreadyRead: Int, size: Int = LxnavParameters.LOGBOOK_PAGE): IntRange {
-    val first = alreadyRead + 1
-    return first..minOf(count, alreadyRead + size)
+    val last = count - alreadyRead
+    return (last - size + 1).coerceAtLeast(1)..last
 }
 
 /**

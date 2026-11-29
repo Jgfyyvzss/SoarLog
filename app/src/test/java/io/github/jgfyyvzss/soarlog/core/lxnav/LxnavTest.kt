@@ -78,11 +78,11 @@ class LxnavTest {
 
     // The flight list, read a page at a time
 
-    @Test fun logbookPagesRunNewestFirstFromEntryOne() {
-        // Assumed until checked on the S100: entry 1 is the newest.
-        assertEquals(1..8, logbookPage(20, 0))
-        assertEquals(9..16, logbookPage(20, 8))
-        assertEquals(17..20, logbookPage(20, 16))
+    @Test fun logbookPagesRunNewestFirstFromTheLastEntry() {
+        // The S100 lists its flights oldest first, so the last entry is the newest.
+        assertEquals(13..20, logbookPage(20, 0))
+        assertEquals(5..12, logbookPage(20, 8))
+        assertEquals(1..4, logbookPage(20, 16))
         assertTrue(logbookPage(20, 20).isEmpty())
         assertEquals(1..5, logbookPage(5, 0))
         assertTrue(logbookPage(0, 0).isEmpty())
@@ -92,16 +92,16 @@ class LxnavTest {
         val logger = logger(*many(20).toTypedArray())
         val client = LxnavClient(logger)
         val first = client.session { logbook() }
-        assertEquals((1..8).map { "F%02d.igc".format(it) }, first.files.map { it.name })
+        assertEquals((13..20).map { "F%02d.igc".format(it) }, first.files.map { it.name }.sorted())
         assertEquals(LxnavLogbookPage(first.files, 20, 8, fromStart = true), first)
         assertTrue(first.more)
         val second = client.session { logbook(first.read, first.count) }
-        assertEquals((9..16).map { "F%02d.igc".format(it) }, second.files.map { it.name })
+        assertEquals((5..12).map { "F%02d.igc".format(it) }, second.files.map { it.name }.sorted())
         assertTrue(!second.fromStart)
         val third = client.session { logbook(second.read, second.count) }
-        assertEquals((17..20).map { "F%02d.igc".format(it) }, third.files.map { it.name })
+        assertEquals((1..4).map { "F%02d.igc".format(it) }, third.files.map { it.name }.sorted())
         assertTrue(!third.more)
-        assertEquals(listOf("PLXVC,LOGBOOK,R,1,9", "PLXVC,LOGBOOK,R,9,17", "PLXVC,LOGBOOK,R,17,21"), logger.logbookRequests())
+        assertEquals(listOf("PLXVC,LOGBOOK,R,13,21", "PLXVC,LOGBOOK,R,5,13", "PLXVC,LOGBOOK,R,1,5"), logger.logbookRequests())
     }
 
     @Test fun aLogbookThatChangedBetweenPagesStartsAgainFromTheNewest() = runTest {
@@ -110,8 +110,8 @@ class LxnavTest {
         val page = LxnavClient(logger).session { logbook(alreadyRead = 8, knownCount = 19) }
         assertTrue(page.fromStart)
         assertEquals(8, page.read)
-        assertEquals("F01.igc", page.files.first().name)
-        assertEquals(listOf("PLXVC,LOGBOOK,R,1,9"), logger.logbookRequests())
+        assertEquals((13..20).map { "F%02d.igc".format(it) }, page.files.map { it.name }.sorted())
+        assertEquals(listOf("PLXVC,LOGBOOK,R,13,21"), logger.logbookRequests())
     }
 
     @Test fun theOlderFirmwareSizeReplyIsAccepted() = runTest {
