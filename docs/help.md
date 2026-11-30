@@ -20,7 +20,9 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 
 ## Flights
 - Newest first, grouped by day; tap a flight to edit it; **+** for a new flight.
-- **Filter:** glider (multi), airfield (multi), club (multi), date range, role, log number range, launch time range (Times setting), Witness (Witness setting).
+- **Filter:** one row per field; **Add filter** for another, **✕** to remove one. Rows all apply together; the choices inside a row are alternatives.
+  - **Fields:** Date (from–to), Glider, Glider type, Airfield, Club, Launch type, Role, Pilot in command, Duration (at least–at most), Launch time and Landing time (Times setting), Landing airfield and Landing place (Place setting), Notes (contains), Witness (Witness setting).
+  - Leave either end of a range blank for no limit. Turning a setting off drops its fields from the filter.
 - **Chips:** show the active filter; tap one to remove it. The same filter applies to Totals and the PDF.
 - **Day header buttons:** Aircraft logbook (calculator for that day), Witness (Witness setting).
 - **Marks:** Witnessed, Changed, Cannot verify (Witness setting).

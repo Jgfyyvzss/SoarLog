@@ -31,7 +31,8 @@ class OgnImportTest {
     @Test fun rowsShowTheMostRecentFlightFirst() {
         val rows = OgnImport.rows(ymbt, emptyList(), emptyList())
         val starts = rows.map { it.flight.start }
-        assertEquals(starts.sortedDescending(), starts)
+        // Most recent first; a flight with no start time would come last.
+        assertEquals(starts.sortedWith(nullsLast(reverseOrder<LocalTime>())), starts)
         assertEquals(4, rows.size)
     }
 

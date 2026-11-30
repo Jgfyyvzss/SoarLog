@@ -19,8 +19,8 @@ android {
         applicationId = "io.github.jgfyyvzss.soarlog"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.4.2"
+        versionCode = 8
+        versionName = "0.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -31,7 +31,12 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
-            isMinifyEnabled = false
+            // R8 removes unused code and resources, which takes the APK from about 16.6 MB to a few MB (2026-11-30).
+            // Keep app/build/outputs/mapping/release/mapping.txt from each release: it turns a release crash report
+            // back into readable names.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -92,6 +97,9 @@ abstract class NamedApkCopy : DefaultTask() {
 // example named_apks/release/SoarLog-0.4.0-release.apk and named_apks/debug/SoarLog-0.4.0-debug.apk.
 androidComponents {
     onVariants(selector().all()) { variant ->
+        // Only the app's own languages: without this, every library's translations into some 80 languages are
+        // packed in. Add a language here when its values-* folder is added.
+        variant.androidResources.localeFilters.addAll(listOf("en", "de"))
         val copy = tasks.register<NamedApkCopy>("nameApkFor${variant.name.replaceFirstChar { it.uppercase() }}") {
             output.set(layout.buildDirectory.dir("outputs/named_apks/${variant.name}"))
             builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())

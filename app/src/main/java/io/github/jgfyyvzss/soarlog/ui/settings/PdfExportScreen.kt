@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +57,7 @@ import io.github.jgfyyvzss.soarlog.data.pdf.TemplateEntry
 import io.github.jgfyyvzss.soarlog.ui.UiText
 import io.github.jgfyyvzss.soarlog.ui.appContainer
 import io.github.jgfyyvzss.soarlog.ui.flights.filterChips
+import io.github.jgfyyvzss.soarlog.ui.flights.rememberFilterOptions
 import io.github.jgfyyvzss.soarlog.ui.labelRes
 import io.github.jgfyyvzss.soarlog.ui.shortText
 import io.github.jgfyyvzss.soarlog.ui.text
@@ -185,10 +185,7 @@ fun PdfExportScreen() {
     )
     val filter by vm.filter.collectAsStateWithLifecycle()
     val settings by app.settings.settings.collectAsStateWithLifecycle(Settings())
-    val gliders by remember { app.repository.observeGliders() }.collectAsStateWithLifecycle(emptyList())
-    val airfields by remember { app.repository.observeAirfields() }.collectAsStateWithLifecycle(emptyList())
-    val clubs by remember { app.repository.observeClubs() }.collectAsStateWithLifecycle(emptyList())
-    val summary = filterChips(filter, gliders, airfields, clubs).joinToString(" · ") { it.first }.takeIf { filter.isActive }
+    val summary = filterChips(filter, rememberFilterOptions()).joinToString(" · ") { it.first }.takeIf { filter.isActive }
     val texts = pdfTexts(settings, summary)
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->

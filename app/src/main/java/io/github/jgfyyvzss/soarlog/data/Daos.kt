@@ -186,6 +186,10 @@ interface FlightDao {
     )
     suspend fun glidersOnDay(date: String): List<GliderEntity>
 
+    /** Every pilot-in-command name on a live flight, for the filter's Pilot in command list. */
+    @Query("SELECT DISTINCT pic_name FROM flight WHERE deleted_at IS NULL AND pic_name != '' ORDER BY pic_name COLLATE NOCASE")
+    fun observePicNames(): Flow<List<String>>
+
     /** The filtered list, built by [FlightQueries.list]. */
     @RawQuery(observedEntities = [FlightEntity::class, GliderEntity::class, AirfieldEntity::class, LaunchTypeEntity::class])
     fun pagedList(query: SupportSQLiteQuery): PagingSource<Int, FlightListRow>

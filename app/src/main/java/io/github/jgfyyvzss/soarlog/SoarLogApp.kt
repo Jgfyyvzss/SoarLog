@@ -31,6 +31,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class SoarLogApp : Application() {
     val database by lazy { testDatabase ?: LogbookDatabase.build(this) }
@@ -87,6 +88,12 @@ class SoarLogApp : Application() {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var schedulerStarted = false
+
+    override fun onCreate() {
+        super.onCreate()
+        // A filter field whose setting is turned off is dropped, wherever the filter is used next.
+        appScope.launch { settings.settings.collect { filter.dropHidden(it) } }
+    }
 
     /**
      * Starts watching for changes that make an automatic backup due. Called from the first screen rather than

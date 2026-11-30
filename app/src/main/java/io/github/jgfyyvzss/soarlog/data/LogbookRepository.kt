@@ -242,6 +242,8 @@ class LogbookRepository(
 
     fun observeLaunchTypes(): Flow<List<LaunchTypeEntity>> = launchTypes.observeAll()
 
+    fun observePicNames(): Flow<List<String>> = flights.observePicNames()
+
     suspend fun saveLaunchType(id: String?, name: String, archived: Boolean): SaveResult {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return SaveResult.Rejected(msg(MsgKey.LAUNCH_TYPE_NAME_REQUIRED))

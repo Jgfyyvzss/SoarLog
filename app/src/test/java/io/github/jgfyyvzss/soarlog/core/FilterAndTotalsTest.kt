@@ -15,19 +15,69 @@ class FilterAndTotalsTest {
 
     @Test fun everyCriterionBecomesAnInclusiveCondition() {
         val f = FlightFilter(
-            gliderIds = setOf("g"), airfieldIds = setOf("a"), clubIds = setOf("c"),
+            gliderIds = setOf("g"), gliderTypes = setOf("ask 21"), airfieldIds = setOf("a"), clubIds = setOf("c"), launchTypeIds = setOf("lt"),
             dateFrom = LocalDate.of(2026, 1, 1), dateTo = LocalDate.of(2026, 12, 31),
-            roles = setOf(Role.INSTRUCTOR), logNoFrom = 100, logNoTo = 200,
+            roles = setOf(Role.INSTRUCTOR), picNames = setOf("Pat"), durationMin = 30, durationMax = 300,
             launchFrom = ClockTime.parse("10:00"), launchTo = ClockTime.parse("12:30"),
+            landingFrom = ClockTime.parse("13:00"), landingTo = ClockTime.parse("18:00"),
+            landingAirfieldIds = setOf("la"), landingPlaceText = "paddock", notesText = "ridge",
         )
         assertTrue(f.isActive)
         val w = FilterSql.where(f)
         assertEquals(
-            "f.deleted_at IS NULL AND f.glider_id IN (?) AND f.airfield_id IN (?) AND f.club_id IN (?) AND f.date >= ? AND " +
-                "f.date <= ? AND f.role IN (?) AND f.log_no >= ? AND f.log_no <= ? AND f.launch_time >= ? AND f.launch_time <= ?",
+            "f.deleted_at IS NULL AND f.glider_id IN (?) AND f.glider_id IN (SELECT id FROM glider WHERE LOWER(TRIM(type)) IN (?)) AND " +
+                "f.airfield_id IN (?) AND f.club_id IN (?) AND f.launch_type_id IN (?) AND f.date >= ? AND f.date <= ? AND " +
+                "f.role IN (?) AND f.pic_name IN (?) AND f.duration_minutes >= ? AND f.duration_minutes <= ? AND " +
+                "f.launch_time >= ? AND f.launch_time <= ? AND f.landing_time >= ? AND f.landing_time <= ? AND " +
+                "f.landing_airfield_id IN (?) AND f.landing_place LIKE ? ESCAPE '\\' AND f.notes LIKE ? ESCAPE '\\'",
             w.sql,
         )
-        assertEquals(listOf("g", "a", "c", "2026-01-01", "2026-12-31", "INSTRUCTOR", 100, 200, "10:00", "12:30"), w.args)
+        assertEquals(
+            listOf("g", "ask 21", "a", "c", "lt", "2026-01-01", "2026-12-31", "INSTRUCTOR", "Pat", 30, 300,
+                "10:00", "12:30", "13:00", "18:00", "la", "%paddock%", "%ridge%"),
+            w.args,
+        )
+    }
+
+    @Test fun aTextSearchEscapesWildcardsAndIgnoresBlank() {
+        val w = FilterSql.where(FlightFilter(notesText = " 50%_off\\ "))
+        assertEquals(listOf<Any>("%50\\%\\_off\\\\%"), w.args)
+        assertEquals("f.deleted_at IS NULL", FilterSql.where(FlightFilter(notesText = "  ")).sql)
+    }
+
+    @Test fun glidersTypesMatchIgnoringPlainLetterCase() {
+        assertEquals("ask 21", FlightFilter.typeKey("  ASK 21 "))
+        // Only A to Z are folded, as SQLite's LOWER does, so both sides agree.
+        assertEquals("Ä-ka 6", FlightFilter.typeKey("Ä-Ka 6"))
+    }
+
+    @Test fun eachFieldIsInUseUntilRemoved() {
+        val f = FlightFilter(dateTo = LocalDate.of(2026, 3, 1), launchTypeIds = setOf("lt"), notesText = "ridge", witness = WitnessChoice.CHANGED)
+        assertEquals(listOf(FilterField.DATE, FilterField.LAUNCH_TYPE, FilterField.NOTES, FilterField.WITNESS), FilterField.usedBy(f))
+        assertEquals(listOf(FilterField.DATE, FilterField.NOTES, FilterField.WITNESS), FilterField.usedBy(f.without(FilterField.LAUNCH_TYPE)))
+        FilterField.entries.forEach { field -> assertFalse("$field", field.inUse(FlightFilter())) }
+        assertEquals(FlightFilter(), FilterField.entries.fold(f) { acc, field -> acc.without(field) })
+    }
+
+    @Test fun reversedRangesAreFound() {
+        val f = FlightFilter(
+            dateFrom = LocalDate.of(2026, 3, 2), dateTo = LocalDate.of(2026, 3, 1),
+            durationMin = 60, durationMax = 60,
+            launchFrom = ClockTime.parse("12:00"), launchTo = ClockTime.parse("11:59"),
+            landingFrom = ClockTime.parse("14:00"),
+        )
+        assertEquals(listOf(FilterField.DATE, FilterField.LAUNCH_TIME), f.reversedRanges())
+    }
+
+    @Test fun fieldsWhoseSettingIsOffAreDropped() {
+        val f = FlightFilter(
+            gliderIds = setOf("g"), launchFrom = ClockTime.parse("10:00"), landingTo = ClockTime.parse("18:00"),
+            landingAirfieldIds = setOf("la"), landingPlaceText = "paddock", witness = WitnessChoice.NOT_WITNESSED,
+        )
+        assertEquals(FlightFilter(gliderIds = setOf("g")), f.withoutHidden(times = false, place = false, witnessOn = false))
+        assertEquals(f, f.withoutHidden(times = true, place = true, witnessOn = true))
+        assertFalse(FilterField.LANDING_TIME.offered(times = false, place = true, witnessOn = true))
+        assertTrue(FilterField.NOTES.offered(times = false, place = false, witnessOn = false))
     }
 
     @Test fun severalChoicesMatchAnyOfThem() {
@@ -38,8 +88,8 @@ class FilterAndTotalsTest {
     }
 
     @Test fun singleCriterionHasOneArgument() {
-        val w = FilterSql.where(FlightFilter(logNoTo = 50))
-        assertEquals("f.deleted_at IS NULL AND f.log_no <= ?", w.sql)
+        val w = FilterSql.where(FlightFilter(durationMax = 50))
+        assertEquals("f.deleted_at IS NULL AND f.duration_minutes <= ?", w.sql)
         assertEquals(listOf<Any>(50), w.args)
     }
 

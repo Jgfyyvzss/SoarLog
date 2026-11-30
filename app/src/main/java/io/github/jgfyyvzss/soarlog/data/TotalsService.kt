@@ -22,6 +22,11 @@ class FilterStore {
     }
 
     fun clear() = set(FlightFilter())
+
+    /** Drops the fields whose setting is now off: Times, Record landing place, Witness sign-off. */
+    fun dropHidden(settings: Settings) {
+        state.value = state.value.withoutHidden(settings.recordTimes, settings.recordLandingPlace, settings.witnessSignoff)
+    }
 }
 
 class TotalsService(private val repo: LogbookRepository, private val settings: SettingsRepository) {

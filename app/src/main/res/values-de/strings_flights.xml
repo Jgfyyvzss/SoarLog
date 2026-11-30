@@ -53,7 +53,7 @@
     <string name="igc_status_weglide_done">WeGlide: hochgeladen ✓</string>
     <string name="igc_status_weglide_done_id">WeGlide: hochgeladen ✓ (Flug %1$s)</string>
     <string name="igc_log_flight">Flug eintragen</string>
-    <string name="igc_received_hint">Werden 7 Tage auf diesem Telefon aufbewahrt (die neuesten 20). Tippen Sie auf eine Datei, um ihre Flüge erneut einzutragen, zum Beispiel nach dem Schließen des Flugformulars. Ein Dateimanager findet sie unter Android/media/%1$s.</string>
+    <string name="igc_received_hint">Werden 7 Tage auf diesem Telefon aufbewahrt (die neuesten 20). Tippe auf eine Datei, um ihre Flüge erneut einzutragen, zum Beispiel nach dem Schließen des Flugformulars. Ein Dateimanager findet sie unter Android/media/%1$s.</string>
     <string name="igc_received_none">Noch keine IGC-Dateien empfangen.</string>
     <string name="igc_all_logged">Alle Flüge dieser Datei sind im Flugbuch.</string>
     <!-- Filter -->
@@ -61,20 +61,24 @@
     <string name="filter_title">Flüge filtern</string>
     <string name="filter_from">Von</string>
     <string name="filter_to">Bis</string>
-    <string name="filter_log_from">Log-Nr. von</string>
-    <string name="filter_log_to">Log-Nr. bis</string>
-    <string name="filter_launch_from">Start von</string>
-    <string name="filter_launch_to">Start bis</string>
+    <string name="filter_add">Filter hinzufügen</string>
+    <string name="filter_choose_field">Feld wählen</string>
+    <string name="filter_remove_row">Diesen Filter entfernen</string>
+    <string name="filter_field_glider_type">Flugzeugtyp</string>
+    <string name="filter_field_launch_time">Startzeit</string>
+    <string name="filter_field_landing_time">Landezeit</string>
+    <string name="filter_at_least">Mindestens</string>
+    <string name="filter_at_most">Höchstens</string>
+    <string name="filter_contains">Enthält</string>
     <string name="filter_clear_all">Alle zurücksetzen</string>
     <string name="filter_apply">Anwenden</string>
-    <string name="filter_bad_time">Gib Startzeiten als 24-Stunden-Ziffern ein, zum Beispiel 1305</string>
-    <string name="filter_dates_reversed">Das Von-Datum liegt nach dem Bis-Datum</string>
-    <string name="filter_chip_glider">Segelflugzeug %1$s</string>
-    <string name="filter_chip_airfield">Flugplatz %1$s</string>
-    <string name="filter_chip_club">Verein %1$s</string>
-    <string name="filter_chip_from">Von %1$s</string>
-    <string name="filter_chip_to">Bis %1$s</string>
-    <string name="filter_chip_log">Log %1$s–%2$s</string>
-    <string name="filter_chip_launch">Start %1$s–%2$s</string>
+    <string name="filter_bad_time">Gib Zeiten als 24-Stunden-Ziffern ein, zum Beispiel 1305</string>
+    <string name="filter_bad_duration">Gib Dauern als Ziffern oder H:MM ein, zum Beispiel 130 für 1:30</string>
+    <string name="filter_range_reversed">%1$s: Von liegt nach Bis</string>
+    <string name="filter_chip">%1$s: %2$s</string>
+    <string name="filter_chip_range">%1$s – %2$s</string>
+    <string name="filter_chip_from">ab %1$s</string>
+    <string name="filter_chip_to">bis %1$s</string>
+    <string name="filter_chip_contains">„%1$s“</string>
     <string name="filter_chip_remove">Filter %1$s entfernen</string>
 </resources>
