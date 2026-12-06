@@ -27,6 +27,8 @@ data class Settings(
     val pilotIdentifiers: List<PilotIdentifier> = emptyList(),
     val recordLandingPlace: Boolean = false,
     val recordTimes: Boolean = false,
+    /** Shows the Launch height field on the flight form; off hides it and keeps any data. Backed up from format 5. */
+    val recordLaunchHeight: Boolean = false,
     val hoursDisplay: HoursDisplay = HoursDisplay.HM,
     /** Whether the Totals PIC row also counts Instructor and Coach flights. */
     val instructionCountsAsPic: Boolean = false,
@@ -52,6 +54,7 @@ data class Settings(
         instructionCountsAsPic = instructionCountsAsPic,
         recordLandingPlace = recordLandingPlace,
         recordTimes = recordTimes,
+        recordLaunchHeight = recordLaunchHeight,
         backupAfterChanges = backupAfterChanges,
         backupAfterDays = backupAfterDays,
         pilotName = pilotName,
@@ -74,6 +77,7 @@ class SettingsRepository(context: Context) {
         val pilotIdentifiers = stringPreferencesKey("pilot_identifiers")
         val recordLandingPlace = booleanPreferencesKey("record_landing_place")
         val recordTimes = booleanPreferencesKey("record_times")
+        val recordLaunchHeight = booleanPreferencesKey("record_launch_height")
         val hoursDisplay = stringPreferencesKey("hours_display")
         val instructionCountsAsPic = booleanPreferencesKey("instruction_counts_as_pic")
         val backupAfterChanges = intPreferencesKey("backup_after_changes")
@@ -96,6 +100,7 @@ class SettingsRepository(context: Context) {
             ?: emptyList(),
         recordLandingPlace = this[K.recordLandingPlace] ?: false,
         recordTimes = this[K.recordTimes] ?: false,
+        recordLaunchHeight = this[K.recordLaunchHeight] ?: false,
         hoursDisplay = HoursDisplay.entries.firstOrNull { it.name == this[K.hoursDisplay] } ?: HoursDisplay.HM,
         instructionCountsAsPic = this[K.instructionCountsAsPic] ?: false,
         backupAfterChanges = this[K.backupAfterChanges] ?: BackupSchedule.DEFAULT_AFTER_CHANGES,
@@ -129,6 +134,10 @@ class SettingsRepository(context: Context) {
 
     suspend fun setRecordTimes(on: Boolean) {
         store.edit { it[K.recordTimes] = on }
+    }
+
+    suspend fun setRecordLaunchHeight(on: Boolean) {
+        store.edit { it[K.recordLaunchHeight] = on }
     }
 
     suspend fun setHoursDisplay(display: HoursDisplay) {
@@ -183,6 +192,7 @@ class SettingsRepository(context: Context) {
             it[K.instructionCountsAsPic] = s.instructionCountsAsPic
             it[K.recordLandingPlace] = s.recordLandingPlace
             it[K.recordTimes] = s.recordTimes
+            it[K.recordLaunchHeight] = s.recordLaunchHeight
             it[K.backupAfterChanges] = s.backupAfterChanges.coerceAtLeast(0)
             it[K.backupAfterDays] = s.backupAfterDays.coerceAtLeast(0)
             it[K.pilotName] = s.pilotName.trim()

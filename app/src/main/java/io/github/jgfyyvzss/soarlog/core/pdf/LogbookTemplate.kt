@@ -129,6 +129,8 @@ enum class Field {
     @SerialName("landing_time") LANDING_TIME,
     /** Shown only when the Record landing place Setting is on. */
     @SerialName("landing_place") LANDING_PLACE,
+    /** Whole feet, shown only when the Record launch height Setting is on (added 2026-12-04). */
+    @SerialName("launch_height") LAUNCH_HEIGHT,
     @SerialName("notes") NOTES,
     /**
      * The witness's name and number, for a flight whose witness seal still matches and only while the Witness

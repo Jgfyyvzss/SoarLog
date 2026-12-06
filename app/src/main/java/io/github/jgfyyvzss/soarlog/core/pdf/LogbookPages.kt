@@ -25,6 +25,8 @@ data class PdfFlight(
     /** The witness, when the flight is witnessed, its seal still matches and the Witness sign-off Setting is on. */
     val witnessName: String? = null,
     val witnessIdentifier: String? = null,
+    /** Whole feet above the airfield, or null when not recorded. */
+    val launchHeightFt: Int? = null,
 )
 
 /** The Settings and figures that shape an export. */
@@ -34,6 +36,7 @@ data class PdfOptions(
     val recordLandingPlace: Boolean,
     /** The opening balances when no filter is active, so page 1 brings them forward; null for a filtered export. */
     val openingBalances: Map<Role, RoleTotal>?,
+    val recordLaunchHeight: Boolean = false,
 )
 
 /** Minutes per printed column (zero where a column has no total) and the number of flights. */
@@ -61,6 +64,7 @@ class LogbookLayout(val template: LogbookTemplate, private val options: PdfOptio
         when (c.field) {
             Field.LAUNCH_TIME, Field.LANDING_TIME -> options.recordTimes
             Field.LANDING_PLACE -> options.recordLandingPlace
+            Field.LAUNCH_HEIGHT -> options.recordLaunchHeight
             else -> true
         }
     }

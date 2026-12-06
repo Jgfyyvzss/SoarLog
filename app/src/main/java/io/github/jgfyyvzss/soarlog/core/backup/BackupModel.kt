@@ -14,7 +14,7 @@ const val BACKUP_FORMAT = "glider-logbook-backup"
  * (OGN import) adds the airfield `code` and the flight source OGN, so an app that only knows version 3 refuses it
  * rather than dropping codes or failing on the source.
  */
-const val BACKUP_FORMAT_VERSION = 4
+const val BACKUP_FORMAT_VERSION = 5
 const val FIRST_ZIP_FORMAT_VERSION = 3
 /** The last app version that restores a .json backup, named in the refusal. To be confirmed when the zip ships. */
 const val LAST_JSON_BACKUP_APP = "0.2.0"
@@ -114,6 +114,8 @@ data class BackupFlight(
     @SerialName("landing_time") val landingTime: String? = null,
     @SerialName("landing_airfield_id") val landingAirfieldId: String? = null,
     @SerialName("landing_place") val landingPlace: String? = null,
+    /** Whole feet, 0 to 99999, or null; from format version 5. */
+    @SerialName("launch_height_ft") val launchHeightFt: Int? = null,
     val notes: String? = null,
     val source: String,
     @SerialName("import_batch_id") val importBatchId: String? = null,
@@ -183,6 +185,8 @@ data class BackupSettings(
     @SerialName("instruction_counts_as_pic") val instructionCountsAsPic: Boolean = false,
     @SerialName("record_landing_place") val recordLandingPlace: Boolean = false,
     @SerialName("record_times") val recordTimes: Boolean = false,
+    /** From format version 5; an older file restores with the setting off. */
+    @SerialName("record_launch_height") val recordLaunchHeight: Boolean = false,
     @SerialName("backup_after_changes") val backupAfterChanges: Int = BackupSchedule.DEFAULT_AFTER_CHANGES,
     @SerialName("backup_after_days") val backupAfterDays: Int = BackupSchedule.DEFAULT_AFTER_DAYS,
     @SerialName("pilot_name") val pilotName: String = "",

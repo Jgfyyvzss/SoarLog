@@ -31,10 +31,12 @@ object BackupCodec {
     /**
      * Upgrades from each older zip format version to the next, applied in order; the .json versions before 3 are
      * refused with the way back through an older app. Version 4 only adds fields that default to empty (no airfield
-     * codes), so 3 to 4 only sets the version.
+     * codes), so 3 to 4 only sets the version. Version 5 likewise only adds the flight launch height and the Record
+     * launch height setting, which a version 4 file cannot hold, so 4 to 5 only sets the version too.
      */
     private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(
         3 to { json -> JsonObject(json + ("format_version" to JsonPrimitive(4))) },
+        4 to { json -> JsonObject(json + ("format_version" to JsonPrimitive(5))) },
     )
 
     /** Sorts every array by id (opening balances by role, club links by id), as the stable output requires. */

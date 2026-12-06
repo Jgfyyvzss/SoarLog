@@ -84,9 +84,9 @@ class BackupServiceTest {
             airfieldId = a, clubId = c1, launchTypeId = Keys.seededLaunchTypeId("Winch"), role = Role.PIC, picName = "Pat",
             launchTimeText = "1305", landingTimeText = "1736", notes = "Wave, \"quoted\" and ünïcode",
         )
-        r.saveFlight(null, draft(1, "431"))
+        r.saveFlight(null, draft(1, "431").copy(launchHeightText = "2000"))
         val second = r.saveFlight(null, draft(2, "45").copy(launchTimeText = "", landingTimeText = "")).second!!
-        r.saveFlight(null, draft(3, "100").copy(launchTimeText = "", landingTimeText = ""))
+        r.saveFlight(null, draft(3, "100").copy(launchTimeText = "", landingTimeText = "", launchHeightText = "0"))
         r.deleteFlight(second)
         val balances = r.observeOpeningBalances().first().map {
             if (it.role == Role.PIC.name) it.copy(minutes = 6000, flights = 300, asOfDate = "2025-12-31") else it
@@ -106,6 +106,9 @@ class BackupServiceTest {
 
         assertEquals(BackupCodec.withoutExportTime(jsonOf(first)), BackupCodec.withoutExportTime(jsonOf(second)))
         assertEquals(2, (BackupCodec.decode(jsonOf(second)) as DecodeResult.Ok).file.flights.count { it.deletedAt == null })
+        // The launch height survives the database, the file and the restore; a flight without one stays without.
+        val heights = target.csvDao().liveFlights().associate { it.logNo to it.launchHeightFt }
+        assertEquals(mapOf(1 to 2000, 3 to 0), heights)
     }
 
     /** Witnesses flights 1 and 3 of [seed] with a small JPEG-like photo. */

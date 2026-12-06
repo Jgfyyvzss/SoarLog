@@ -35,6 +35,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 - **Pilot in command:** your profile name for PIC, Instructor and Coach; another name for Student and Mutual.
 - **Duration:** digits, last two are minutes (324 = 3:24), or H:MM.
 - **Launch and landing times:** with the Times setting; fill the duration.
+- **Launch height:** with the Launch height setting; whole feet above the airfield, up to 5 digits (for example 2000). Blank for IGC and OGN imports.
 - **Landing place:** with the Place setting; Same as departure, another airfield, or Other place.
 - **Notes.**
 - **Warnings:** shown once; **Save anyway** to keep the flight.
@@ -117,7 +118,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 
 ## Settings
 - **Pilot profile:** name (default pilot in command) and any numbers (licence, membership, ARN); **Save profile**.
-- **Flight form:** Record landing place, Record launch and landing times, Witness sign-off.
+- **Flight form:** Record landing place, Record launch and landing times, Record launch height, Witness sign-off.
 - **Totals:** hours display (H:MM or decimal), Instructor and Coach count as PIC, **Opening balances**.
 - **Backup:** see below.
 - **Spreadsheets (CSV):** see below.

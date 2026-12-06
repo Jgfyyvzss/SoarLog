@@ -141,7 +141,7 @@ class PdfExportViewModel(
                 val balances = if (f.isActive) null else repo.observeOpeningBalances().first().mapNotNull { b ->
                     Role.entries.firstOrNull { it.name == b.role }?.let { it to RoleTotal(b.minutes, b.flights) }
                 }.toMap()
-                val layout = LogbookLayout(entry.template, PdfOptions(s.instructionCountsAsPic, s.recordTimes, s.recordLandingPlace, balances))
+                val layout = LogbookLayout(entry.template, PdfOptions(s.instructionCountsAsPic, s.recordTimes, s.recordLandingPlace, balances, s.recordLaunchHeight))
                 val count = repo.countFlights(f)
                 val out = if (open != null) open() else shareFile.also { it.parentFile?.mkdirs() }.outputStream()
                 if (out == null) {
@@ -281,6 +281,7 @@ private fun pdfTexts(s: Settings, filterSummary: String?): PdfTexts {
         Field.LAUNCH_TYPE to R.string.flight_launch_type, Field.ROLE to R.string.totals_role, Field.PIC to R.string.flight_pic,
         Field.DURATION to R.string.flight_duration, Field.TIME to R.string.flight_duration, Field.LAUNCH_TIME to R.string.flight_launch,
         Field.LANDING_TIME to R.string.flight_landing, Field.LANDING_PLACE to R.string.flight_landing_place, Field.NOTES to R.string.flight_notes,
+        Field.LAUNCH_HEIGHT to R.string.flight_launch_height,
         Field.WITNESS to R.string.witness_filter,
     ).mapValues { (_, id) -> listOf(r.getString(id)) }
     val launchNames = mapOf(

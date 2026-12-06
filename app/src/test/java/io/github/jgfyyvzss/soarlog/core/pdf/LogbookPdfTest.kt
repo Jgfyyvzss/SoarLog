@@ -64,6 +64,25 @@ class LogbookPdfTest {
         assertTrue(on.columns.any { it.field == Field.LAUNCH_TIME } && on.columns.any { it.field == Field.LANDING_PLACE })
     }
 
+    @Test fun aLaunchHeightColumnFollowsItsSettingAndIsNotTotalled() {
+        val read = LogbookTemplate.parse(
+            """{"format":"soarlog-pdf-template","name":"Heights","columns":[{"field":"date"},{"field":"launch_height","align":"end"},{"field":"duration"}]}""",
+        )
+        val t = (read as TemplateRead.Ok).template
+        val col = t.columns[1]
+        assertEquals(Field.LAUNCH_HEIGHT, col.field)
+        assertFalse("a height, not a time, so never totalled", col.totals)
+
+        assertTrue("hidden with the setting off", LogbookLayout(t, options()).columns.none { it.field == Field.LAUNCH_HEIGHT })
+        val on = LogbookLayout(t, options().copy(recordLaunchHeight = true))
+        assertEquals(listOf(Field.DATE, Field.LAUNCH_HEIGHT, Field.DURATION), on.columns.map { it.field })
+
+        val flights = listOf(flight(1, Role.PIC, 60).copy(launchHeightFt = 2000), flight(2, Role.PIC, 30))
+        val page = on.pages(flights.asSequence()).single()
+        assertEquals(listOf(2000, null), page.flights.map { it.launchHeightFt })
+        assertEquals("only the duration is totalled", listOf(0, 0, 90), page.pageTotal.minutes)
+    }
+
     @Test fun pagesCarryTotalsForwardAndMatchTheOnScreenTotals() {
         val t = template("compact.json").copy(rowsPerPage = 3)
         val flights = (1..7).map { flight(it, if (it % 2 == 0) Role.STUDENT else Role.PIC, it * 10) }

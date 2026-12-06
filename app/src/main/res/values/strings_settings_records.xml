@@ -45,6 +45,8 @@
     <string name="settings_record_place_hint">Adds a landing place to the flight form, for outlandings.</string>
     <string name="settings_record_times">Record launch and landing times</string>
     <string name="settings_record_times_hint">Adds launch and landing times to the flight form.</string>
+    <string name="settings_record_launch_height">Record launch height</string>
+    <string name="settings_record_launch_height_hint">Adds the height the launch reached above the airfield, in feet, to the flight form.</string>
     <string name="settings_hours_display">Hours display</string>
     <string name="settings_hours_hm">H:MM</string>
     <string name="settings_hours_decimal">Decimal</string>

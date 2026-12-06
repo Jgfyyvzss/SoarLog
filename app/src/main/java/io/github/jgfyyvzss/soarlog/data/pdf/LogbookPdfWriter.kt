@@ -345,6 +345,7 @@ class LogbookPdfWriter(private val context: Context) {
         Field.LAUNCH_TIME -> f.launchTime.orEmpty()
         Field.LANDING_TIME -> f.landingTime.orEmpty()
         Field.LANDING_PLACE -> f.landingPlace.orEmpty()
+        Field.LAUNCH_HEIGHT -> f.launchHeightFt?.toString().orEmpty()
         Field.NOTES -> f.notes?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
         Field.WITNESS -> f.witnessName?.let { texts.witness(it, f.witnessIdentifier) }.orEmpty()
         Field.BLANK, Field.GAP -> ""

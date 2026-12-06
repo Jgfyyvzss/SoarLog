@@ -72,7 +72,8 @@ class CsvService(
                     airfield = airfields[f.airfieldId]?.name ?: "", club = f.clubId?.let { clubs[it]?.name },
                     launchType = types[f.launchTypeId]?.name ?: "", role = f.role, pic = f.picName,
                     durationMinutes = f.durationMinutes, launchTime = f.launchTime, landingTime = f.landingTime,
-                    landingAirfield = f.landingAirfieldId?.let { airfields[it]?.name }, landingPlace = f.landingPlace, notes = f.notes,
+                    landingAirfield = f.landingAirfieldId?.let { airfields[it]?.name }, landingPlace = f.landingPlace,
+                    launchHeightFt = f.launchHeightFt, notes = f.notes,
                     witnessedBy = witnessed[f.id]?.first, witnessedOn = witnessed[f.id]?.second,
                 )
             },
@@ -228,6 +229,7 @@ class CsvService(
                     landingTime = f.landingTime?.toString(),
                     landingAirfieldId = f.landingAirfield?.let { airfieldIds.getValue(Keys.nameKey(it)) },
                     landingPlace = f.landingPlace,
+                    launchHeightFt = f.launchHeightFt,
                     notes = f.notes,
                     source = FlightSource.CSV.name,
                     importBatchId = batch,
@@ -274,6 +276,7 @@ class CsvService(
             landingTime = if (has("landing_time")) f.landingTime?.toString() else e.landingTime,
             landingAirfieldId = landingAirfieldId,
             landingPlace = landingPlace,
+            launchHeightFt = if (has("launch_height")) f.launchHeightFt else e.launchHeightFt,
             notes = if (has("notes")) f.notes else e.notes,
             updatedAt = time,
         )

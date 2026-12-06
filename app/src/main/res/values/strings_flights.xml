@@ -12,6 +12,7 @@
     <string name="flight_airfield">Airfield</string>
     <string name="flight_club">Club</string>
     <string name="flight_launch_type">Launch type</string>
+    <string name="flight_launch_height">Launch height (ft)</string>
     <string name="flight_pic">Pilot in command</string>
     <string name="flight_launch">Launch</string>
     <string name="flight_landing">Landing</string>

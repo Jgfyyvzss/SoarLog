@@ -12,6 +12,7 @@
     <string name="flight_airfield">Flugplatz</string>
     <string name="flight_club">Verein</string>
     <string name="flight_launch_type">Startart</string>
+    <string name="flight_launch_height">Ausklinkhöhe (ft)</string>
     <string name="flight_pic">Verantwortlicher Pilot</string>
     <string name="flight_launch">Start</string>
     <string name="flight_landing">Landung</string>

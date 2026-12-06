@@ -173,6 +173,15 @@ fun FlightEditScreen(
             stringResource(R.string.flight_launch_type), d.launchTypeId, launchOptions, vm::setLaunchType,
             error = e[FlightField.LAUNCH_TYPE]?.text(),
         )
+        // For every launch type, and kept when the launch type changes. Hidden with the setting off, keeping any value.
+        if (settings.recordLaunchHeight) {
+            OutlinedTextField(
+                d.launchHeightText, vm::setLaunchHeight, label = { Text(stringResource(R.string.flight_launch_height)) },
+                placeholder = { Text("2000") }, singleLine = true, isError = FlightField.LAUNCH_HEIGHT in e,
+                supportingText = e[FlightField.LAUNCH_HEIGHT]?.let { { Text(it.text()) } },
+                keyboardOptions = numeric, modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Text(stringResource(R.string.totals_role), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
