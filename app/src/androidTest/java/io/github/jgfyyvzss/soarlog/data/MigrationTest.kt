@@ -27,7 +27,7 @@ class MigrationTest {
     /**
      * A version 1 database as the app created it, including the partial indexes, triggers and seeds. The rows go in
      * before the triggers: today's triggers check columns a version 1 table does not have yet, such as
-     * launch_height_ft, and SQLite only notices that when a trigger fires.
+     * release_height, and SQLite only notices that when a trigger fires.
      */
     private fun createVersion1() {
         helper.createDatabase(dbName, 1).apply {
@@ -78,19 +78,19 @@ class MigrationTest {
         }
     }
 
-    @Test fun migrate5To6AddsLaunchHeightAndItsCheck() = runTest {
+    @Test fun migrate5To6AddsReleaseHeightAndItsCheck() = runTest {
         createVersion5()
         val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_5_6)
-        db.query("SELECT log_no, launch_time, source, launch_height_ft FROM flight WHERE id = 'f1'").use {
+        db.query("SELECT log_no, launch_time, source, release_height FROM flight WHERE id = 'f1'").use {
             it.moveToFirst()
             assertEquals(340, it.getInt(0))
             assertEquals("13:05", it.getString(1))
             assertEquals("OGN", it.getString(2))
-            assertTrue("an existing flight has no launch height", it.isNull(3))
+            assertTrue("an existing flight has no release height", it.isNull(3))
         }
         db.close()
 
-        // Room opens it and recreates the triggers, which now check the launch height.
+        // Room opens it and recreates the triggers, which now check the release height.
         val room = openWithRoom()
         try {
             val w = room.openHelper.writableDatabase
@@ -98,12 +98,12 @@ class MigrationTest {
                 it.moveToFirst()
                 assertEquals(SchemaSql.partialIndexNames.size, it.getInt(0))
             }
-            w.execSQL("UPDATE flight SET launch_height_ft = 2000 WHERE id = 'f1'")
-            w.execSQL("UPDATE flight SET launch_height_ft = 0 WHERE id = 'f1'")
-            assertEquals(0, room.flightDao().get("f1")?.launchHeightFt)
+            w.execSQL("UPDATE flight SET release_height = 2000 WHERE id = 'f1'")
+            w.execSQL("UPDATE flight SET release_height = 0 WHERE id = 'f1'")
+            assertEquals(0, room.flightDao().get("f1")?.releaseHeight)
             try {
-                w.execSQL("UPDATE flight SET launch_height_ft = 100000 WHERE id = 'f1'")
-                fail("expected the trigger to reject a launch height over 99999")
+                w.execSQL("UPDATE flight SET release_height = 100000 WHERE id = 'f1'")
+                fail("expected the trigger to reject a release height over 99999")
             } catch (e: android.database.sqlite.SQLiteException) {
             }
         } finally {

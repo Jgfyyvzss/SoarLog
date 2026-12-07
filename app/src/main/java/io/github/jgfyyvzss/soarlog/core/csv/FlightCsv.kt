@@ -3,7 +3,7 @@ package io.github.jgfyyvzss.soarlog.core.csv
 import io.github.jgfyyvzss.soarlog.core.ClockTime
 import io.github.jgfyyvzss.soarlog.core.Durations
 import io.github.jgfyyvzss.soarlog.core.Keys
-import io.github.jgfyyvzss.soarlog.core.LaunchHeight
+import io.github.jgfyyvzss.soarlog.core.ReleaseHeight
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.MsgKey
 import io.github.jgfyyvzss.soarlog.core.msg
@@ -38,8 +38,8 @@ data class ParsedFlight(
     val landingTime: ClockTime?,
     val landingAirfield: String?,
     val landingPlace: String?,
-    /** Whole feet, or null for a blank cell. */
-    val launchHeightFt: Int?,
+    /** The release height as written, or null for a blank cell. */
+    val releaseHeight: Int?,
     val notes: String?,
 )
 
@@ -87,7 +87,7 @@ data class FlightImport(
 object FlightCsv {
     val exportColumns = listOf(
         "log_no", "date", "glider", "airfield", "club", "launch_type", "role", "pic", "duration",
-        "launch_time", "landing_time", "landing_airfield", "landing_place", "launch_height", "notes",
+        "launch_time", "landing_time", "landing_airfield", "landing_place", "release_height", "notes",
     )
     /**
      * Read-only witness columns, exported while the Witness sign-off Setting is on: the witness (name, and the
@@ -102,7 +102,7 @@ object FlightCsv {
     data class ExportRow(
         val logNo: Int, val date: String, val glider: String, val airfield: String, val club: String?, val launchType: String,
         val role: String, val pic: String, val durationMinutes: Int, val launchTime: String?, val landingTime: String?,
-        val landingAirfield: String?, val landingPlace: String?, val launchHeightFt: Int?, val notes: String?,
+        val landingAirfield: String?, val landingPlace: String?, val releaseHeight: Int?, val notes: String?,
         val witnessedBy: String? = null, val witnessedOn: String? = null,
     )
 
@@ -113,7 +113,7 @@ object FlightCsv {
             listOf(
                 it.logNo.toString(), it.date, it.glider, it.airfield, it.club.orEmpty(), it.launchType, it.role, it.pic,
                 Durations.formatHm(it.durationMinutes), it.launchTime.orEmpty(), it.landingTime.orEmpty(),
-                it.landingAirfield.orEmpty(), it.landingPlace.orEmpty(), it.launchHeightFt?.toString().orEmpty(), it.notes.orEmpty(),
+                it.landingAirfield.orEmpty(), it.landingPlace.orEmpty(), it.releaseHeight?.toString().orEmpty(), it.notes.orEmpty(),
             ) + if (witness) listOf(it.witnessedBy.orEmpty(), it.witnessedOn.orEmpty()) else emptyList()
         },
     )
@@ -191,9 +191,9 @@ object FlightCsv {
             if (landingAirfield != null && landingPlace != null) {
                 err("landing_place", landingPlace, msg(MsgKey.CSV_EXPECT_ONE_LANDING))
             }
-            val launchHeight = r["launch_height"].let { cell ->
+            val releaseHeight = r["release_height"].let { cell ->
                 if (cell.isEmpty()) null
-                else LaunchHeight.parse(cell) ?: run { err("launch_height", cell, msg(MsgKey.CSV_EXPECT_LAUNCH_HEIGHT)); null }
+                else ReleaseHeight.parse(cell) ?: run { err("release_height", cell, msg(MsgKey.CSV_EXPECT_RELEASE_HEIGHT)); null }
             }
 
             if (errors.size > before) continue
@@ -205,7 +205,7 @@ object FlightCsv {
             }
             flights += ParsedFlight(
                 r.number, logNo, date!!, duration!!, glider, airfield, r["club"].ifEmpty { null }, launchTypeId, role!!, pic,
-                launch, landing, landingAirfield, landingPlace, launchHeight, r["notes"].ifEmpty { null },
+                launch, landing, landingAirfield, landingPlace, releaseHeight, r["notes"].ifEmpty { null },
             )
         }
         if (table.rows.isEmpty()) errors += CsvError(2, null, null, msg(MsgKey.CSV_EXPECT_FLIGHT_ROW))

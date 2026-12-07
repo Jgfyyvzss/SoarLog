@@ -11,7 +11,7 @@ import io.github.jgfyyvzss.soarlog.core.FlightField
 import io.github.jgfyyvzss.soarlog.core.FlightRules
 import io.github.jgfyyvzss.soarlog.core.FlightValidation
 import io.github.jgfyyvzss.soarlog.core.LandingChoice
-import io.github.jgfyyvzss.soarlog.core.LaunchHeight
+import io.github.jgfyyvzss.soarlog.core.ReleaseHeight
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.PicName
 import io.github.jgfyyvzss.soarlog.core.Role
@@ -203,7 +203,7 @@ class FlightEditViewModel(
         },
         landingAirfieldId = landingAirfieldId,
         landingPlace = landingPlace ?: "",
-        launchHeightText = launchHeightFt?.toString() ?: "",
+        releaseHeightText = releaseHeight?.toString() ?: "",
         notes = notes ?: "",
     )
 
@@ -230,8 +230,8 @@ class FlightEditViewModel(
     fun setLandingPlace(text: String) = edit(FlightField.LANDING_PLACE) { it.copy(landingPlace = text) }
 
     /** Digits only and at most five: anything else, such as a sixth digit, is not accepted and the field stays as it was. */
-    fun setLaunchHeight(text: String) {
-        if (LaunchHeight.acceptsEntry(text)) edit(FlightField.LAUNCH_HEIGHT) { it.copy(launchHeightText = text) }
+    fun setReleaseHeight(text: String) {
+        if (ReleaseHeight.acceptsEntry(text)) edit(FlightField.RELEASE_HEIGHT) { it.copy(releaseHeightText = text) }
     }
 
     /**

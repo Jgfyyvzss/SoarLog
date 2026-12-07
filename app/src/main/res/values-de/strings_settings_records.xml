@@ -45,8 +45,8 @@
     <string name="settings_record_place_hint">Fügt dem Flugformular einen Landeort hinzu, für Außenlandungen.</string>
     <string name="settings_record_times">Start- und Landezeiten erfassen</string>
     <string name="settings_record_times_hint">Fügt dem Flugformular Start- und Landezeiten hinzu.</string>
-    <string name="settings_record_launch_height">Ausklinkhöhe erfassen</string>
-    <string name="settings_record_launch_height_hint">Fügt dem Flugformular die beim Start erreichte Höhe über dem Flugplatz in Fuß hinzu.</string>
+    <string name="settings_record_release_height">Ausklinkhöhe erfassen</string>
+    <string name="settings_record_release_height_hint">Fügt den Flügen die Ausklinkhöhe hinzu. Verwende durchgehend eine Einheit und einen Bezug (AGL oder AMSL).</string>
     <string name="settings_hours_display">Stundenanzeige</string>
     <string name="settings_hours_hm">H:MM</string>
     <string name="settings_hours_decimal">Dezimal</string>

@@ -174,11 +174,11 @@ fun FlightEditScreen(
             error = e[FlightField.LAUNCH_TYPE]?.text(),
         )
         // For every launch type, and kept when the launch type changes. Hidden with the setting off, keeping any value.
-        if (settings.recordLaunchHeight) {
+        if (settings.recordReleaseHeight) {
             OutlinedTextField(
-                d.launchHeightText, vm::setLaunchHeight, label = { Text(stringResource(R.string.flight_launch_height)) },
-                placeholder = { Text("2000") }, singleLine = true, isError = FlightField.LAUNCH_HEIGHT in e,
-                supportingText = e[FlightField.LAUNCH_HEIGHT]?.let { { Text(it.text()) } },
+                d.releaseHeightText, vm::setReleaseHeight, label = { Text(stringResource(R.string.flight_release_height)) },
+                placeholder = { Text("2000") }, singleLine = true, isError = FlightField.RELEASE_HEIGHT in e,
+                supportingText = e[FlightField.RELEASE_HEIGHT]?.let { { Text(it.text()) } },
                 keyboardOptions = numeric, modifier = Modifier.fillMaxWidth(),
             )
         }

@@ -146,7 +146,7 @@ class LogbookRepository(
                         r.logNo, LocalDate.parse(r.date), r.registration, r.gliderType, r.airfieldName, r.clubName,
                         r.launchTypeId, r.launchTypeName, Role.entries.firstOrNull { it.name == r.role } ?: Role.PIC, r.picName,
                         r.durationMinutes, r.launchTime, r.landingTime, r.landingAirfieldName ?: r.landingPlace, r.notes,
-                        witnesses[r.id]?.witnessName, witnesses[r.id]?.witnessIdentifier, launchHeightFt = r.launchHeightFt,
+                        witnesses[r.id]?.witnessName, witnesses[r.id]?.witnessIdentifier, releaseHeight = r.releaseHeight,
                     ),
                 )
             }
@@ -342,7 +342,7 @@ class LogbookRepository(
                 landingTime = f.landingTime?.toString(),
                 landingAirfieldId = f.landingAirfieldId,
                 landingPlace = f.landingPlace,
-                launchHeightFt = f.launchHeightFt,
+                releaseHeight = f.releaseHeight,
                 notes = f.notes,
                 source = existing?.source ?: source.name,
                 importBatchId = existing?.importBatchId,

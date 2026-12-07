@@ -23,9 +23,11 @@ class FilterStore {
 
     fun clear() = set(FlightFilter())
 
-    /** Drops the fields whose setting is now off: Times, Record landing place, Witness sign-off. */
+    /** Drops the fields whose setting is now off: Times, Record landing place, Witness sign-off, Record release height. */
     fun dropHidden(settings: Settings) {
-        state.value = state.value.withoutHidden(settings.recordTimes, settings.recordLandingPlace, settings.witnessSignoff)
+        state.value = state.value.withoutHidden(
+            settings.recordTimes, settings.recordLandingPlace, settings.witnessSignoff, settings.recordReleaseHeight,
+        )
     }
 }
 

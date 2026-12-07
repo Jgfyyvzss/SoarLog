@@ -12,7 +12,7 @@
     <string name="flight_airfield">Airfield</string>
     <string name="flight_club">Club</string>
     <string name="flight_launch_type">Launch type</string>
-    <string name="flight_launch_height">Launch height (ft)</string>
+    <string name="flight_release_height">Release height</string>
     <string name="flight_pic">Pilot in command</string>
     <string name="flight_launch">Launch</string>
     <string name="flight_landing">Landing</string>
@@ -73,6 +73,7 @@
     <string name="filter_clear_all">Clear all</string>
     <string name="filter_apply">Apply</string>
     <string name="filter_bad_time">Enter times as 24-hour digits, for example 1305</string>
+    <string name="filter_bad_release_height">Enter release heights as whole numbers, up to 5 digits, for example 2000</string>
     <string name="filter_bad_duration">Enter durations as digits or H:MM, for example 130 for 1:30</string>
     <string name="filter_range_reversed">%1$s: From is later than To</string>
     <string name="filter_chip">%1$s: %2$s</string>

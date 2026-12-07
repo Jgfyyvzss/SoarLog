@@ -25,8 +25,8 @@ data class PdfFlight(
     /** The witness, when the flight is witnessed, its seal still matches and the Witness sign-off Setting is on. */
     val witnessName: String? = null,
     val witnessIdentifier: String? = null,
-    /** Whole feet above the airfield, or null when not recorded. */
-    val launchHeightFt: Int? = null,
+    /** The release height in the pilot's own unit, or null when not recorded. */
+    val releaseHeight: Int? = null,
 )
 
 /** The Settings and figures that shape an export. */
@@ -36,7 +36,8 @@ data class PdfOptions(
     val recordLandingPlace: Boolean,
     /** The opening balances when no filter is active, so page 1 brings them forward; null for a filtered export. */
     val openingBalances: Map<Role, RoleTotal>?,
-    val recordLaunchHeight: Boolean = false,
+    /** Prints the release height after the launch type, as in "Auto 2000". */
+    val recordReleaseHeight: Boolean = false,
 )
 
 /** Minutes per printed column (zero where a column has no total) and the number of flights. */
@@ -64,10 +65,16 @@ class LogbookLayout(val template: LogbookTemplate, private val options: PdfOptio
         when (c.field) {
             Field.LAUNCH_TIME, Field.LANDING_TIME -> options.recordTimes
             Field.LANDING_PLACE -> options.recordLandingPlace
-            Field.LAUNCH_HEIGHT -> options.recordLaunchHeight
             else -> true
         }
     }
+
+    /**
+     * The launch type cell: the launch type's [name], followed by the release height when the Record release height
+     * Setting is on and the flight has one, as in "Auto 2000". There is no separate release height column.
+     */
+    fun launchTypeText(name: String, flight: PdfFlight): String =
+        flight.releaseHeight?.takeIf { options.recordReleaseHeight }?.let { "$name $it" } ?: name
 
     fun pageCount(flights: Int): Int = maxOf(1, (flights + template.rowsPerPage - 1) / template.rowsPerPage)
 

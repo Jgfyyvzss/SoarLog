@@ -54,7 +54,7 @@ class BackupCodecTest {
 
     @Test fun aVersion3FileUpgradesWithNoAirfieldCodes() {
         val v3 = BackupCodec.encode(BackupTestData.file()).replace(current, "\"format_version\": 3")
-            .replace("\"code\": null,", "").replace("\"launch_height_ft\": null,", "").replace("\"record_launch_height\": false,", "")
+            .replace("\"code\": null,", "").replace("\"release_height\": null,", "").replace("\"record_release_height\": false,", "")
         val file = ok(v3)
         assertEquals(BACKUP_FORMAT_VERSION, file.formatVersion)
         assertTrue(file.airfields.isNotEmpty() && file.airfields.all { it.code == null })
@@ -75,40 +75,41 @@ class BackupCodecTest {
         assertTrue("a deleted airfield may keep the code", BackupValidation.validate(deleted).isEmpty())
     }
 
-    @Test fun launchHeightAndItsSettingRoundTrip() {
+    @Test fun releaseHeightAndItsSettingRoundTrip() {
         val base = BackupTestData.file()
         val tall = base.copy(
-            flights = base.flights.map { if (it.id == "f1") it.copy(launchHeightFt = 2000) else if (it.id == "f2") it.copy(launchHeightFt = 0) else it },
-            settings = base.settings.copy(recordLaunchHeight = true),
+            flights = base.flights.map { if (it.id == "f1") it.copy(releaseHeight = 2000) else if (it.id == "f2") it.copy(releaseHeight = 0) else it },
+            settings = base.settings.copy(recordReleaseHeight = true),
         )
         val first = BackupCodec.encode(tall)
         assertEquals("export, import, export is identical", first, BackupCodec.encode(ok(first)))
-        assertTrue(first.contains("\"launch_height_ft\": 2000,"))
-        assertTrue("null when unused", first.contains("\"launch_height_ft\": null,"))
-        assertTrue(first.contains("\"record_launch_height\": true,"))
+        assertTrue(first.contains("\"release_height\": 2000,"))
+        assertTrue("null when unused", first.contains("\"release_height\": null,"))
+        assertTrue(first.contains("\"record_release_height\": true,"))
+        assertTrue("no unit in the file", !first.contains("_ft") && !first.contains("feet"))
         val back = ok(first)
-        assertEquals(mapOf("f0" to null, "f1" to 2000, "f2" to 0), back.flights.associate { it.id to it.launchHeightFt })
-        assertTrue(back.settings.recordLaunchHeight)
+        assertEquals(mapOf("f0" to null, "f1" to 2000, "f2" to 0), back.flights.associate { it.id to it.releaseHeight })
+        assertTrue(back.settings.recordReleaseHeight)
         assertTrue(BackupValidation.validate(tall).isEmpty())
     }
 
-    @Test fun aVersion4FileUpgradesWithNoLaunchHeights() {
-        // A version 4 file as an app before 2026-12-04 wrote it: no launch heights and no Record launch height setting.
+    @Test fun aVersion4FileUpgradesWithNoReleaseHeights() {
+        // A version 4 file as an app before 2026-12-04 wrote it: no release heights and no Record release height setting.
         val v4 = BackupCodec.encode(BackupTestData.file()).replace(current, "\"format_version\": 4")
-            .replace("\"launch_height_ft\": null,", "").replace("\"record_launch_height\": false,", "")
-        assertTrue(!v4.contains("launch_height"))
+            .replace("\"release_height\": null,", "").replace("\"record_release_height\": false,", "")
+        assertTrue(!v4.contains("release_height"))
         val file = ok(v4)
         assertEquals(BACKUP_FORMAT_VERSION, file.formatVersion)
-        assertTrue(file.flights.isNotEmpty() && file.flights.all { it.launchHeightFt == null })
-        assertTrue(!file.settings.recordLaunchHeight)
+        assertTrue(file.flights.isNotEmpty() && file.flights.all { it.releaseHeight == null })
+        assertTrue(!file.settings.recordReleaseHeight)
         assertEquals("its upgraded export matches a current one", BackupCodec.encode(BackupTestData.file()), BackupCodec.encode(file))
     }
 
-    @Test fun aLaunchHeightOutOfRangeRefusesTheFile() {
+    @Test fun aReleaseHeightOutOfRangeRefusesTheFile() {
         val base = BackupTestData.file()
-        val bad = base.copy(flights = base.flights.map { if (it.id == "f1") it.copy(launchHeightFt = 100_000) else if (it.id == "f2") it.copy(launchHeightFt = -1) else it })
+        val bad = base.copy(flights = base.flights.map { if (it.id == "f1") it.copy(releaseHeight = 100_000) else if (it.id == "f2") it.copy(releaseHeight = -1) else it })
         assertEquals(
-            listOf("Flight 341: launch height -1 ft is out of range", "Flight 340: launch height 100000 ft is out of range"),
+            listOf("Flight 341: release height -1 is out of range", "Flight 340: release height 100000 is out of range"),
             BackupValidation.validate(bad).map { it.english() },
         )
     }

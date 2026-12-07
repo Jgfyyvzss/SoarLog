@@ -15,7 +15,7 @@
     <string name="msg_pic_required">Gib den verantwortlichen Piloten ein</string>
     <string name="msg_pic_other_required">Gib den Namen des verantwortlichen Piloten ein</string>
     <string name="msg_time_format">Gib eine Uhrzeit im 24-Stunden-Format ein, zum Beispiel 1305</string>
-    <string name="msg_launch_height_format">Gib die Höhe in ganzen Fuß ein, höchstens 5 Ziffern, zum Beispiel 2000</string>
+    <string name="msg_release_height_format">Gib die Höhe als ganze Zahl ein, höchstens 5 Ziffern, zum Beispiel 2000</string>
     <string name="msg_landing_after_launch">Die Landung muss nach dem Start liegen</string>
     <string name="msg_landing_airfield_required">Wähle den Landeplatz</string>
     <string name="msg_landing_place_required">Beschreibe, wo der Flug endete</string>
@@ -62,7 +62,7 @@
     <string name="msg_csv_expect_launch_type">eines von %1$s</string>
     <string name="msg_csv_expect_pic">der Name des verantwortlichen Piloten in einer %1$s-Zeile</string>
     <string name="msg_csv_expect_time">HH:MM</string>
-    <string name="msg_csv_expect_launch_height">ganze Fuß, 0 bis 99999</string>
+    <string name="msg_csv_expect_release_height">eine ganze Zahl, 0 bis 99999</string>
     <string name="msg_csv_expect_after_launch">eine Zeit nach der Startzeit %1$s</string>
     <string name="msg_csv_overwrite_differs">Zeile %1$d: Flug %2$d im Flugbuch ist am %3$s mit %4$s</string>
     <string name="msg_csv_expect_one_landing">landing_airfield oder landing_place, nicht beides</string>
@@ -132,7 +132,7 @@
     <string name="msg_bk_unknown_source">%1$s: unbekannte Quelle %2$s</string>
     <string name="msg_bk_no_pic">%1$s hat keinen verantwortlichen Piloten</string>
     <string name="msg_bk_bad_launch_time">%1$s: nicht lesbare Startzeit</string>
-    <string name="msg_bk_launch_height_range">%1$s: Die Ausklinkhöhe von %2$d ft liegt außerhalb des gültigen Bereichs</string>
+    <string name="msg_bk_release_height_range">%1$s: Die Ausklinkhöhe von %2$d liegt außerhalb des gültigen Bereichs</string>
     <string name="msg_bk_bad_landing_time">%1$s: nicht lesbare Landezeit</string>
     <string name="msg_bk_landing_before_launch">%1$s: Die Landung liegt nicht nach dem Start</string>
     <string name="msg_bk_balance_role">Anfangsbestand für unbekannte Rolle %1$s</string>

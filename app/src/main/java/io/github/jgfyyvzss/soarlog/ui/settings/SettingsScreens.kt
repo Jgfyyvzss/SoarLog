@@ -152,10 +152,10 @@ fun SettingsScreen(onClubs: () -> Unit, onLaunchTypes: () -> Unit, onOpeningBala
                 s.recordTimes,
             ) { on -> scope.launch { container.settings.setRecordTimes(on) } }
             SwitchRow(
-                stringResource(R.string.settings_record_launch_height),
-                stringResource(R.string.settings_record_launch_height_hint),
-                s.recordLaunchHeight,
-            ) { on -> scope.launch { container.settings.setRecordLaunchHeight(on) } }
+                stringResource(R.string.settings_record_release_height),
+                stringResource(R.string.settings_record_release_height_hint),
+                s.recordReleaseHeight,
+            ) { on -> scope.launch { container.settings.setRecordReleaseHeight(on) } }
             SwitchRow(
                 stringResource(R.string.settings_witness),
                 stringResource(R.string.settings_witness_hint),

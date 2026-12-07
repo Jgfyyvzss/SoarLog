@@ -282,7 +282,7 @@ class LogbookPdfWriter(private val context: Context) {
                         cell(c, "%02d".format(minutes % 60), mid, xs[i + 1], baseline(r + 1), text, "end")
                     }
                 } else {
-                    cell(c, valueOf(col, f, minutes, display, texts), xs[i], xs[i + 1], baseline(r + 1), text, col.align)
+                    cell(c, valueOf(layout, col, f, minutes, display, texts), xs[i], xs[i + 1], baseline(r + 1), text, col.align)
                 }
             }
         }
@@ -329,7 +329,7 @@ class LogbookPdfWriter(private val context: Context) {
         }
     }
 
-    private fun valueOf(col: ColumnSpec, f: PdfFlight, minutes: Int?, display: HoursDisplay, texts: PdfTexts): String = when (col.field) {
+    private fun valueOf(layout: LogbookLayout, col: ColumnSpec, f: PdfFlight, minutes: Int?, display: HoursDisplay, texts: PdfTexts): String = when (col.field) {
         Field.LOG_NO -> f.logNo.toString()
         Field.DATE -> texts.date(f.date)
         Field.GLIDER -> "${f.registration} ${f.gliderType}".trim()
@@ -338,14 +338,13 @@ class LogbookPdfWriter(private val context: Context) {
         Field.AIRFIELD -> f.airfield
         Field.PLACE -> listOfNotNull(f.airfield, f.club).joinToString(" ")
         Field.CLUB -> f.club.orEmpty()
-        Field.LAUNCH_TYPE -> texts.launchType(f.launchTypeId, f.launchTypeName)
+        Field.LAUNCH_TYPE -> layout.launchTypeText(texts.launchType(f.launchTypeId, f.launchTypeName), f)
         Field.ROLE -> texts.role(f.role)
         Field.PIC -> f.pic
         Field.DURATION, Field.TIME -> minutes?.let { HoursFormat.format(it, display) }.orEmpty()
         Field.LAUNCH_TIME -> f.launchTime.orEmpty()
         Field.LANDING_TIME -> f.landingTime.orEmpty()
         Field.LANDING_PLACE -> f.landingPlace.orEmpty()
-        Field.LAUNCH_HEIGHT -> f.launchHeightFt?.toString().orEmpty()
         Field.NOTES -> f.notes?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
         Field.WITNESS -> f.witnessName?.let { texts.witness(it, f.witnessIdentifier) }.orEmpty()
         Field.BLANK, Field.GAP -> ""

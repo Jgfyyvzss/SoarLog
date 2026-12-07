@@ -114,8 +114,8 @@ data class BackupFlight(
     @SerialName("landing_time") val landingTime: String? = null,
     @SerialName("landing_airfield_id") val landingAirfieldId: String? = null,
     @SerialName("landing_place") val landingPlace: String? = null,
-    /** Whole feet, 0 to 99999, or null; from format version 5. */
-    @SerialName("launch_height_ft") val launchHeightFt: Int? = null,
+    /** 0 to 99999 in the pilot's own unit and reference, or null; from format version 5. */
+    @SerialName("release_height") val releaseHeight: Int? = null,
     val notes: String? = null,
     val source: String,
     @SerialName("import_batch_id") val importBatchId: String? = null,
@@ -186,7 +186,7 @@ data class BackupSettings(
     @SerialName("record_landing_place") val recordLandingPlace: Boolean = false,
     @SerialName("record_times") val recordTimes: Boolean = false,
     /** From format version 5; an older file restores with the setting off. */
-    @SerialName("record_launch_height") val recordLaunchHeight: Boolean = false,
+    @SerialName("record_release_height") val recordReleaseHeight: Boolean = false,
     @SerialName("backup_after_changes") val backupAfterChanges: Int = BackupSchedule.DEFAULT_AFTER_CHANGES,
     @SerialName("backup_after_days") val backupAfterDays: Int = BackupSchedule.DEFAULT_AFTER_DAYS,
     @SerialName("pilot_name") val pilotName: String = "",

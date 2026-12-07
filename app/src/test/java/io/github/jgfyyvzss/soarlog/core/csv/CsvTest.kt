@@ -112,9 +112,9 @@ class CsvTest {
         assertEquals("09:30", imp.flights.single().launchTime.toString())
     }
 
-    @Test fun launchHeightIsWholeFeetUpToFiveDigits() {
+    @Test fun releaseHeightIsAWholeNumberUpToFiveDigits() {
         val imp = flights(
-            "date,glider,duration,airfield,role,pic,launch_height",
+            "date,glider,duration,airfield,role,pic,release_height",
             "2026-10-17,FQM,60,YMBT,PIC,Pat,2000",
             "2026-10-17,FQM,60,YMBT,PIC,Pat,0",
             "2026-10-17,FQM,60,YMBT,PIC,Pat,",
@@ -126,14 +126,14 @@ class CsvTest {
         )
         assertEquals(
             listOf(
-                "Row 6, launch_height: found 100000, expected whole feet, 0 to 99999",
-                "Row 7, launch_height: found 610m, expected whole feet, 0 to 99999",
-                "Row 8, launch_height: found -5, expected whole feet, 0 to 99999",
-                "Row 9, launch_height: found 1500.5, expected whole feet, 0 to 99999",
+                "Row 6, release_height: found 100000, expected a whole number, 0 to 99999",
+                "Row 7, release_height: found 610m, expected a whole number, 0 to 99999",
+                "Row 8, release_height: found -5, expected a whole number, 0 to 99999",
+                "Row 9, release_height: found 1500.5, expected a whole number, 0 to 99999",
             ),
             messages(imp),
         )
-        assertEquals(listOf(2000, 0, null, 99999), imp.flights.map { it.launchHeightFt })
+        assertEquals(listOf(2000, 0, null, 99999), imp.flights.map { it.releaseHeight })
         assertTrue("a known column, so no unused-column warning", imp.warnings.isEmpty())
     }
 
@@ -148,8 +148,8 @@ class CsvTest {
         val f = imp.flights.single()
         assertEquals(271, f.durationMinutes)
         assertEquals("Paddock, near hill", f.landingPlace)
-        assertEquals(2500, f.launchHeightFt)
-        assertTrue("launch_height sits between landing_place and notes", text.contains(",\"Paddock, near hill\",2500,"))
+        assertEquals(2500, f.releaseHeight)
+        assertTrue("release_height sits between landing_place and notes", text.contains(",\"Paddock, near hill\",2500,"))
         assertEquals("a \"quote\"", f.notes)
         assertTrue(text.startsWith(Csv.BOM + FlightCsv.exportColumns.joinToString(",")))
     }

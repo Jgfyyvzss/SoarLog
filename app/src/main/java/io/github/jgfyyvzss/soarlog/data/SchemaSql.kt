@@ -46,8 +46,8 @@ object SchemaSql {
             THEN RAISE(ABORT, 'landing_airfield_id and landing_place are both set')
           WHEN NEW.launch_time IS NOT NULL AND NEW.landing_time IS NOT NULL AND NEW.landing_time <= NEW.launch_time
             THEN RAISE(ABORT, 'landing_time must be after launch_time')
-          WHEN NEW.launch_height_ft IS NOT NULL AND NEW.launch_height_ft NOT BETWEEN 0 AND 99999
-            THEN RAISE(ABORT, 'launch_height_ft must be 0 to 99999')
+          WHEN NEW.release_height IS NOT NULL AND NEW.release_height NOT BETWEEN 0 AND 99999
+            THEN RAISE(ABORT, 'release_height must be 0 to 99999')
         END;
     """.trimIndent()
 

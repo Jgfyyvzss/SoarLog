@@ -146,8 +146,11 @@ data class FlightEntity(
     @ColumnInfo(name = "landing_time") val landingTime: String? = null,
     @ColumnInfo(name = "landing_airfield_id") val landingAirfieldId: String? = null,
     @ColumnInfo(name = "landing_place") val landingPlace: String? = null,
-    /** Whole feet above the airfield, 0 to 99999; added in schema version 6. Not part of the witness seal. */
-    @ColumnInfo(name = "launch_height_ft") val launchHeightFt: Int? = null,
+    /**
+     * 0 to 99999, with no unit: the pilot keeps to one unit and one reference (AGL or AMSL). Added in schema version 6.
+     * Not part of the witness seal.
+     */
+    @ColumnInfo(name = "release_height") val releaseHeight: Int? = null,
     val notes: String? = null,
     val source: String,
     @ColumnInfo(name = "import_batch_id") val importBatchId: String? = null,

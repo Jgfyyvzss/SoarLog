@@ -21,14 +21,14 @@ data class FlightDraft(
     val landingChoice: LandingChoice = LandingChoice.SAME_AS_DEPARTURE,
     val landingAirfieldId: String? = null,
     val landingPlace: String = "",
-    /** Digits only while typing; blank means no launch height. */
-    val launchHeightText: String = "",
+    /** Digits only while typing; blank means no release height. */
+    val releaseHeightText: String = "",
     val notes: String = "",
 )
 
 enum class FlightField {
     LOG_NO, DATE, DURATION, GLIDER, AIRFIELD, CLUB, LAUNCH_TYPE, PIC_NAME,
-    LAUNCH_TIME, LANDING_TIME, LANDING_AIRFIELD, LANDING_PLACE, LAUNCH_HEIGHT,
+    LAUNCH_TIME, LANDING_TIME, LANDING_AIRFIELD, LANDING_PLACE, RELEASE_HEIGHT,
 }
 
 /** Facts from the database that validation needs. */
@@ -54,8 +54,8 @@ data class ValidFlight(
     val landingTime: ClockTime?,
     val landingAirfieldId: String?,
     val landingPlace: String?,
-    /** Whole feet above the airfield, 0 to 99999, or null when not recorded. */
-    val launchHeightFt: Int?,
+    /** 0 to 99999 in the pilot's own unit and reference, or null when not recorded. */
+    val releaseHeight: Int?,
     val notes: String?,
 )
 
@@ -131,10 +131,10 @@ object FlightRules {
                 else landingPlace = draft.landingPlace.trim()
         }
 
-        // No warnings for the launch height: any whole number of feet up to five digits is accepted, 0 included.
-        val launchHeight = if (draft.launchHeightText.isBlank()) null else {
-            LaunchHeight.parse(draft.launchHeightText).also {
-                if (it == null) errors[FlightField.LAUNCH_HEIGHT] = msg(MsgKey.LAUNCH_HEIGHT_FORMAT)
+        // No warnings for the release height: any whole number up to five digits is accepted, 0 included.
+        val releaseHeight = if (draft.releaseHeightText.isBlank()) null else {
+            ReleaseHeight.parse(draft.releaseHeightText).also {
+                if (it == null) errors[FlightField.RELEASE_HEIGHT] = msg(MsgKey.RELEASE_HEIGHT_FORMAT)
             }
         }
 
@@ -155,7 +155,7 @@ object FlightRules {
                 landingTime = landing,
                 landingAirfieldId = landingAirfieldId,
                 landingPlace = landingPlace,
-                launchHeightFt = launchHeight,
+                releaseHeight = releaseHeight,
                 notes = draft.notes.trim().ifEmpty { null },
             ),
             warnings,
