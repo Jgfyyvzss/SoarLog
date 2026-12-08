@@ -18,6 +18,7 @@ import io.github.jgfyyvzss.soarlog.core.weglide.WeGlideUploadResponse
 import io.github.jgfyyvzss.soarlog.data.GliderEntity
 import io.github.jgfyyvzss.soarlog.data.IgcFiles
 import io.github.jgfyyvzss.soarlog.data.LogbookRepository
+import io.github.jgfyyvzss.soarlog.data.SettingsRepository
 import io.github.jgfyyvzss.soarlog.data.weglide.AircraftCatalog
 import io.github.jgfyyvzss.soarlog.data.weglide.ApiResult
 import io.github.jgfyyvzss.soarlog.data.weglide.CredentialStore
@@ -51,6 +52,7 @@ class UploadViewModel(
     private val store: CredentialStore,
     private val igcFiles: IgcFiles,
     private val selection: UploadSelection,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
     /** Every received file, newest first, with live statuses. */
     val files: StateFlow<List<StoredIgc>> = igcFiles.files
@@ -67,6 +69,9 @@ class UploadViewModel(
         private set
     var credentials by mutableStateOf<WeGlideCredentials?>(null)
         private set
+    /** The pilot profile's date of birth, offered when the WeGlide account is entered for the first time. */
+    var profileDateOfBirth by mutableStateOf<LocalDate?>(null)
+        private set
     var editingCredentials by mutableStateOf(false)
         private set
     /** False until the saved credentials have been read, so the screen does not flash the wrong state. */
@@ -78,6 +83,7 @@ class UploadViewModel(
     init {
         viewModelScope.launch {
             credentials = store.load()
+            profileDateOfBirth = settings.settings.first().pilotDateOfBirth
             editingCredentials = credentials == null
             credentialsLoaded = true
             catalog.load()

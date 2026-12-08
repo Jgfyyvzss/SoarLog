@@ -39,6 +39,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jgfyyvzss.soarlog.R
 import io.github.jgfyyvzss.soarlog.core.FlightFilter
+import io.github.jgfyyvzss.soarlog.core.PilotProfile
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.RoleTotal
 import io.github.jgfyyvzss.soarlog.core.pdf.Field
@@ -66,6 +67,8 @@ import io.github.jgfyyvzss.soarlog.ui.vmFactory
 import java.io.File
 import java.io.OutputStream
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -287,11 +290,14 @@ private fun pdfTexts(s: Settings, filterSummary: String?): PdfTexts {
         "aero" to stringResource(R.string.launch_type_aero), "winch" to stringResource(R.string.launch_type_winch),
         "self" to stringResource(R.string.launch_type_self), "auto" to stringResource(R.string.launch_type_auto),
     )
-    val pilot = listOf(s.pilotName.trim()).filter { it.isNotEmpty() } +
-        s.pilotIdentifiers.filter { it.value.isNotBlank() }.map { "${it.label.trim()} ${it.value.trim()}".trim() }
+    // The date of birth in the medium style ("2 Jan 1960"), so day and month cannot be confused.
+    val dateOfBirth = s.pilotDateOfBirth?.let {
+        r.getString(R.string.pdf_pilot_dob, it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
+    }
+    val pilotLine = PilotProfile.pilotLine(s.pilotName, dateOfBirth, s.pilotIdentifiers.map { it.label to it.value })
     return PdfTexts(
         title = stringResource(R.string.pdf_title),
-        pilotLine = pilot.joinToString(" · "),
+        pilotLine = pilotLine,
         headings = { f -> headings[f].orEmpty() },
         hours = stringResource(R.string.pdf_hours),
         minutes = stringResource(R.string.pdf_minutes),

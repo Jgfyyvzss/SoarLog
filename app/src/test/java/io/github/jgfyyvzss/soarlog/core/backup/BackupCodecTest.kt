@@ -70,6 +70,21 @@ class BackupCodecTest {
         assertTrue("a deleted airfield may keep the code", BackupValidation.validate(deleted).isEmpty())
     }
 
+    @Test fun thePilotDateOfBirthRoundTripsAndIsOptional() {
+        val base = BackupTestData.file()
+        val withDob = base.copy(settings = base.settings.copy(pilotDateOfBirth = "1960-01-02"))
+        val text = BackupCodec.encode(withDob)
+        assertTrue(text.contains("\"pilot_date_of_birth\": \"1960-01-02\""))
+        assertEquals("1960-01-02", ok(text).settings.pilotDateOfBirth)
+        assertEquals(text, BackupCodec.encode(ok(text)))
+
+        // A file written before the date of birth existed has no key: it reads as none, with the same format version.
+        val without = BackupCodec.encode(base).replace(Regex("""\s*"pilot_date_of_birth": null,"""), "")
+        assertTrue(!without.contains("pilot_date_of_birth"))
+        assertEquals(null, ok(without).settings.pilotDateOfBirth)
+        assertEquals(BACKUP_FORMAT_VERSION, ok(without).formatVersion)
+    }
+
     @Test fun ognIsAKnownFlightSource() {
         val base = BackupTestData.file()
         val ogn = base.copy(flights = base.flights.map { it.copy(source = "OGN") })

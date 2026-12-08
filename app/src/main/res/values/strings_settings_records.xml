@@ -32,6 +32,9 @@
     <!-- Settings -->
     <string name="settings_profile">Pilot profile</string>
     <string name="settings_profile_name_hint">The default pilot in command for PIC, Instructor and Coach flights.</string>
+    <string name="settings_profile_dob">Date of birth</string>
+    <string name="settings_profile_dob_hint">Optional. Printed in the logbook PDF header, and offered when you first enter your WeGlide account.</string>
+    <string name="settings_profile_dob_clear">Clear date of birth</string>
     <string name="settings_id_label">Label</string>
     <string name="settings_id_number">Number</string>
     <string name="settings_id_add">Add a number</string>
