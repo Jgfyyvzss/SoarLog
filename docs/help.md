@@ -147,6 +147,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 
 ## Logbook PDF
 - Prints the flights matching the Flights filter, oldest first, with page totals.
+- **Long text** (notes, for example) is printed smaller, then on two lines; only what still does not fit is cut with "…".
 - **Template:** Simple list, Compact, GFA-style; **Import template**, **Remove**.
 - **Save to file** or **Share.**
 
