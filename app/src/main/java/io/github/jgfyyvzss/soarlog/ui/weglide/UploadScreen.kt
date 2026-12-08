@@ -20,7 +20,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jgfyyvzss.soarlog.R
-import io.github.jgfyyvzss.soarlog.core.Durations
 import io.github.jgfyyvzss.soarlog.core.weglide.UploadedFlight
 import io.github.jgfyyvzss.soarlog.core.weglide.WeGlideCredentials
 import io.github.jgfyyvzss.soarlog.ui.igc.fileSummary
@@ -55,7 +53,6 @@ import io.github.jgfyyvzss.soarlog.ui.text
 import io.github.jgfyyvzss.soarlog.ui.vmFactory
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 

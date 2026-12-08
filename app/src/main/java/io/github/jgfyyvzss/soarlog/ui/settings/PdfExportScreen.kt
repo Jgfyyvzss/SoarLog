@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,7 +39,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jgfyyvzss.soarlog.R
-import io.github.jgfyyvzss.soarlog.core.FlightFilter
 import io.github.jgfyyvzss.soarlog.core.PilotProfile
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.RoleTotal
@@ -163,7 +163,7 @@ class PdfExportViewModel(
             } catch (e: CancellationException) {
                 state = PdfState.Idle
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 state = PdfState.Failed(uiText(R.string.pdf_failed))
             }
         }
@@ -275,8 +275,7 @@ private fun templateName(e: TemplateEntry): String = when (e.id) {
 /** All the PDF's wording, resolved now in the pilot's language. */
 @Composable
 private fun pdfTexts(s: Settings, filterSummary: String?): PdfTexts {
-    val context = LocalContext.current
-    val r = context.resources
+    val r = LocalResources.current
     val headings = mapOf(
         Field.LOG_NO to R.string.flight_log_no, Field.DATE to R.string.common_date, Field.GLIDER to R.string.flight_glider,
         Field.REGISTRATION to R.string.pdf_col_registration, Field.GLIDER_TYPE to R.string.pdf_col_glider_type,
