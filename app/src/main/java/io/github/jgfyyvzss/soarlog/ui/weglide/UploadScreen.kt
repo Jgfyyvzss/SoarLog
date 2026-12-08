@@ -20,7 +20,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jgfyyvzss.soarlog.R
-import io.github.jgfyyvzss.soarlog.core.Durations
 import io.github.jgfyyvzss.soarlog.core.weglide.UploadedFlight
 import io.github.jgfyyvzss.soarlog.core.weglide.WeGlideCredentials
 import io.github.jgfyyvzss.soarlog.ui.igc.fileSummary
@@ -55,7 +53,6 @@ import io.github.jgfyyvzss.soarlog.ui.text
 import io.github.jgfyyvzss.soarlog.ui.vmFactory
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 
@@ -69,7 +66,9 @@ fun UploadScreen(onFromLogger: () -> Unit) {
     val app = appContainer()
     val vm: UploadViewModel = viewModel(
         factory = vmFactory {
-            UploadViewModel(it.repository, it.aircraft, it.weglideApi, it.weglideCredentials, it.igcFiles, it.uploadSelection)
+            UploadViewModel(
+                it.repository, it.aircraft, it.weglideApi, it.weglideCredentials, it.igcFiles, it.uploadSelection, it.settings,
+            )
         },
     )
     val aircraftList by app.aircraft.list.collectAsStateWithLifecycle()
@@ -205,7 +204,10 @@ private fun Credentials(vm: UploadViewModel) {
     }
     val saved = vm.credentials
     var userId by rememberSaveable { mutableStateOf(saved?.userId ?: "") }
-    var dob by rememberSaveable { mutableStateOf(saved?.dateOfBirth?.toString() ?: "") }
+    // A first entry starts from the profile's date of birth; a saved WeGlide date is kept as it is.
+    var dob by rememberSaveable {
+        mutableStateOf(WeGlideCredentials.startingDateOfBirth(saved, vm.profileDateOfBirth)?.toString() ?: "")
+    }
     var pickDate by rememberSaveable { mutableStateOf(false) }
     val date = runCatching { LocalDate.parse(dob) }.getOrNull()
 

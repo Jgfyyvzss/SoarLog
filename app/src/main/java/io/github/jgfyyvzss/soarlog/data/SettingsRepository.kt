@@ -9,9 +9,11 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.jgfyyvzss.soarlog.core.HoursDisplay
+import io.github.jgfyyvzss.soarlog.core.PilotProfile
 import io.github.jgfyyvzss.soarlog.core.backup.BackupIdentifier
 import io.github.jgfyyvzss.soarlog.core.backup.BackupSchedule
 import io.github.jgfyyvzss.soarlog.core.backup.BackupSettings
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -25,6 +27,8 @@ data class Settings(
     // Backed up with the logbook.
     val pilotName: String = "",
     val pilotIdentifiers: List<PilotIdentifier> = emptyList(),
+    /** Optional; printed in the PDF header and offered to WeGlide. Not the WeGlide date of birth, which is kept apart. */
+    val pilotDateOfBirth: LocalDate? = null,
     val recordLandingPlace: Boolean = false,
     val recordTimes: Boolean = false,
     /**
@@ -62,6 +66,7 @@ data class Settings(
         backupAfterDays = backupAfterDays,
         pilotName = pilotName,
         pilotIdentifiers = pilotIdentifiers.map { BackupIdentifier(it.label, it.value) },
+        pilotDateOfBirth = pilotDateOfBirth?.toString(),
         witnessSignoff = witnessSignoff,
         defaultGliderId = defaultGliderId,
         defaultAirfieldId = defaultAirfieldId,
@@ -78,6 +83,7 @@ class SettingsRepository(context: Context) {
     private object K {
         val pilotName = stringPreferencesKey("pilot_name")
         val pilotIdentifiers = stringPreferencesKey("pilot_identifiers")
+        val pilotDateOfBirth = stringPreferencesKey("pilot_date_of_birth")
         val recordLandingPlace = booleanPreferencesKey("record_landing_place")
         val recordTimes = booleanPreferencesKey("record_times")
         val recordReleaseHeight = booleanPreferencesKey("record_release_height")
@@ -101,6 +107,7 @@ class SettingsRepository(context: Context) {
         pilotIdentifiers = this[K.pilotIdentifiers]
             ?.let { runCatching { json.decodeFromString(identifierList, it) }.getOrNull() }
             ?: emptyList(),
+        pilotDateOfBirth = PilotProfile.parseDateOfBirth(this[K.pilotDateOfBirth]),
         recordLandingPlace = this[K.recordLandingPlace] ?: false,
         recordTimes = this[K.recordTimes] ?: false,
         recordReleaseHeight = this[K.recordReleaseHeight] ?: false,
@@ -124,10 +131,11 @@ class SettingsRepository(context: Context) {
     )
 
     /** The profile changes only through this call, made from the Settings screen, and through Restore. */
-    suspend fun setPilotProfile(name: String, identifiers: List<PilotIdentifier>) {
+    suspend fun setPilotProfile(name: String, identifiers: List<PilotIdentifier>, dateOfBirth: LocalDate?) {
         store.edit {
             it[K.pilotName] = name.trim()
             it[K.pilotIdentifiers] = encodeIdentifiers(identifiers)
+            if (dateOfBirth == null) it.remove(K.pilotDateOfBirth) else it[K.pilotDateOfBirth] = dateOfBirth.toString()
         }
     }
 
@@ -200,6 +208,8 @@ class SettingsRepository(context: Context) {
             it[K.backupAfterDays] = s.backupAfterDays.coerceAtLeast(0)
             it[K.pilotName] = s.pilotName.trim()
             it[K.pilotIdentifiers] = encodeIdentifiers(s.pilotIdentifiers.map { id -> PilotIdentifier(id.label, id.value) })
+            val dob = PilotProfile.parseDateOfBirth(s.pilotDateOfBirth)
+            if (dob == null) it.remove(K.pilotDateOfBirth) else it[K.pilotDateOfBirth] = dob.toString()
             it[K.witnessSignoff] = s.witnessSignoff
             if (s.defaultGliderId == null) it.remove(K.defaultGliderId) else it[K.defaultGliderId] = s.defaultGliderId
             if (s.defaultAirfieldId == null) it.remove(K.defaultAirfieldId) else it[K.defaultAirfieldId] = s.defaultAirfieldId

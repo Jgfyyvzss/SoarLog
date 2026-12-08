@@ -18,6 +18,13 @@ class WeGlideCredentials(val userId: String, val dateOfBirth: LocalDate) {
     companion object {
         /** The WeGlide ID is digits only. */
         fun validUserId(text: String) = text.isNotEmpty() && text.all { it in '0'..'9' }
+
+        /**
+         * The date of birth the account form starts with: the saved WeGlide one when there is one, otherwise the pilot
+         * profile's (added 2026-12-08). Either can be changed on the form, and the two are never linked afterwards, so
+         * a different date can be given to WeGlide for privacy.
+         */
+        fun startingDateOfBirth(saved: WeGlideCredentials?, profile: LocalDate?): LocalDate? = saved?.dateOfBirth ?: profile
     }
 }
 

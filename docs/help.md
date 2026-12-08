@@ -71,7 +71,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 ## Upload to WeGlide
 - **Choose file**, or pick one of the **Received IGC files** (kept for 7 days; **Remove from phone**).
 - **WeGlide aircraft:** search the list if the glider has no WeGlide type yet.
-- **WeGlide account:** WeGlide ID and date of birth, stored encrypted; **Change**.
+- **WeGlide account:** WeGlide ID and date of birth, stored encrypted; **Change**. The first time, the date of birth starts as your profile's; change it if you want WeGlide to have a different one. The two are separate after that.
 - **Upload to WeGlide:** shows the WeGlide flight details, or the error.
 - **Upload another file.**
 
@@ -117,7 +117,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 - **Save new total:** stores it with the day; warns if the day may already be included.
 
 ## Settings
-- **Pilot profile:** name (default pilot in command) and any numbers (licence, membership, ARN); **Save profile**.
+- **Pilot profile:** name (default pilot in command), date of birth (optional; printed in the PDF header as DOB, and backed up) and any numbers (licence, membership, ARN); **Save profile**.
 - **Flight form:** Record landing place, Record launch and landing times, Record release height (one unit and one reference throughout), Witness sign-off.
 - **Totals:** hours display (H:MM or decimal), Instructor and Coach count as PIC, **Opening balances**.
 - **Backup:** see below.
@@ -149,6 +149,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 ## Logbook PDF
 - Prints the flights matching the Flights filter, oldest first, with page totals.
 - **Release height** (Release height setting): printed after the launch type, for example "Auto 2000".
+- **Long text** (notes, for example) is printed smaller, then on two lines; only what still does not fit is cut with "…".
 - **Template:** Simple list, Compact, GFA-style; **Import template**, **Remove**.
 - **Save to file** or **Share.**
 

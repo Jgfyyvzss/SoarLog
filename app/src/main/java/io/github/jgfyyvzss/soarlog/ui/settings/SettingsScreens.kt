@@ -17,8 +17,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -59,8 +66,12 @@ import io.github.jgfyyvzss.soarlog.data.SettingsRepository
 import io.github.jgfyyvzss.soarlog.ui.Badge
 import io.github.jgfyyvzss.soarlog.ui.airfields.NameDialog
 import io.github.jgfyyvzss.soarlog.ui.appContainer
+import io.github.jgfyyvzss.soarlog.ui.shortText
 import io.github.jgfyyvzss.soarlog.ui.vmFactory
 import io.github.jgfyyvzss.soarlog.ui.weglide.AircraftListSection
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import io.github.jgfyyvzss.soarlog.ui.weglide.WeGlideAccountSection
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -68,6 +79,7 @@ import kotlinx.coroutines.launch
 /** Holds the profile being edited, so typing survives rotation and is saved only on request. */
 class ProfileViewModel(private val settings: SettingsRepository) : ViewModel() {
     var name by mutableStateOf("")
+    var dateOfBirth by mutableStateOf<LocalDate?>(null)
     val identifiers = mutableStateListOf<PilotIdentifier>()
     var loaded by mutableStateOf(false)
         private set
@@ -77,18 +89,58 @@ class ProfileViewModel(private val settings: SettingsRepository) : ViewModel() {
         viewModelScope.launch {
             val s = settings.settings.first()
             name = s.pilotName
+            dateOfBirth = s.pilotDateOfBirth
             identifiers.addAll(s.pilotIdentifiers)
             loaded = true
         }
     }
 
     fun save() = viewModelScope.launch {
-        settings.setPilotProfile(name, identifiers.toList())
+        settings.setPilotProfile(name, identifiers.toList(), dateOfBirth)
         savedMessage = R.string.settings_profile_saved
     }
 }
 
-private val identifierSuggestions = listOf(R.string.settings_id_licence, R.string.settings_id_membership, R.string.settings_id_arn)
+/**
+ * The profile's optional date of birth: tap to pick it with the date picker (typed by default, as a year is far from
+ * today), and clear it with the ✕. GFA requires it in a pilot logbook; it prints in the PDF header.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateOfBirthField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    Box {
+        OutlinedTextField(
+            date?.shortText() ?: "", {}, readOnly = true, label = { Text(stringResource(R.string.settings_profile_dob)) },
+            singleLine = true, modifier = Modifier.fillMaxWidth(),
+            supportingText = { Text(stringResource(R.string.settings_profile_dob_hint)) },
+        )
+        Box(Modifier.matchParentSize().padding(end = if (date != null) 48.dp else 0.dp).clickable { picking = true })
+        if (date != null) {
+            IconButton(onClick = { onChange(null) }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
+                Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.settings_profile_dob_clear))
+            }
+        }
+    }
+    if (picking) {
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = date?.atStartOfDay()?.toInstant(ZoneOffset.UTC)?.toEpochMilli(),
+            initialDisplayMode = DisplayMode.Input,
+        )
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { onChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                    picking = false
+                }) { Text(stringResource(R.string.common_ok)) }
+            },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.common_cancel)) } },
+        ) { DatePicker(state) }
+    }
+}
+
+private val identifierSuggestions =listOf(R.string.settings_id_licence, R.string.settings_id_membership, R.string.settings_id_arn)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -109,6 +161,7 @@ fun SettingsScreen(onClubs: () -> Unit, onLaunchTypes: () -> Unit, onOpeningBala
                 label = { Text(stringResource(R.string.common_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             Text(stringResource(R.string.settings_profile_name_hint), style = MaterialTheme.typography.bodySmall)
+            DateOfBirthField(vm.dateOfBirth) { vm.dateOfBirth = it; vm.savedMessage = null }
             vm.identifiers.forEachIndexed { i, id ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,7 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jgfyyvzss.soarlog.R
-import io.github.jgfyyvzss.soarlog.core.FlightFilter
+import io.github.jgfyyvzss.soarlog.core.PilotProfile
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.RoleTotal
 import io.github.jgfyyvzss.soarlog.core.pdf.Field
@@ -66,6 +67,8 @@ import io.github.jgfyyvzss.soarlog.ui.vmFactory
 import java.io.File
 import java.io.OutputStream
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -160,7 +163,7 @@ class PdfExportViewModel(
             } catch (e: CancellationException) {
                 state = PdfState.Idle
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 state = PdfState.Failed(uiText(R.string.pdf_failed))
             }
         }
@@ -272,8 +275,7 @@ private fun templateName(e: TemplateEntry): String = when (e.id) {
 /** All the PDF's wording, resolved now in the pilot's language. */
 @Composable
 private fun pdfTexts(s: Settings, filterSummary: String?): PdfTexts {
-    val context = LocalContext.current
-    val r = context.resources
+    val r = LocalResources.current
     val headings = mapOf(
         Field.LOG_NO to R.string.flight_log_no, Field.DATE to R.string.common_date, Field.GLIDER to R.string.flight_glider,
         Field.REGISTRATION to R.string.pdf_col_registration, Field.GLIDER_TYPE to R.string.pdf_col_glider_type,
@@ -287,11 +289,14 @@ private fun pdfTexts(s: Settings, filterSummary: String?): PdfTexts {
         "aero" to stringResource(R.string.launch_type_aero), "winch" to stringResource(R.string.launch_type_winch),
         "self" to stringResource(R.string.launch_type_self), "auto" to stringResource(R.string.launch_type_auto),
     )
-    val pilot = listOf(s.pilotName.trim()).filter { it.isNotEmpty() } +
-        s.pilotIdentifiers.filter { it.value.isNotBlank() }.map { "${it.label.trim()} ${it.value.trim()}".trim() }
+    // The date of birth in the medium style ("2 Jan 1960"), so day and month cannot be confused.
+    val dateOfBirth = s.pilotDateOfBirth?.let {
+        r.getString(R.string.pdf_pilot_dob, it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
+    }
+    val pilotLine = PilotProfile.pilotLine(s.pilotName, dateOfBirth, s.pilotIdentifiers.map { it.label to it.value })
     return PdfTexts(
         title = stringResource(R.string.pdf_title),
-        pilotLine = pilot.joinToString(" · "),
+        pilotLine = pilotLine,
         headings = { f -> headings[f].orEmpty() },
         hours = stringResource(R.string.pdf_hours),
         minutes = stringResource(R.string.pdf_minutes),

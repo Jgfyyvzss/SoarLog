@@ -12,6 +12,7 @@ import io.github.jgfyyvzss.soarlog.R
 import io.github.jgfyyvzss.soarlog.core.HoursDisplay
 import io.github.jgfyyvzss.soarlog.core.HoursFormat
 import io.github.jgfyyvzss.soarlog.core.Role
+import io.github.jgfyyvzss.soarlog.core.pdf.CellFit
 import io.github.jgfyyvzss.soarlog.core.pdf.ColumnSpec
 import io.github.jgfyyvzss.soarlog.core.pdf.Field
 import io.github.jgfyyvzss.soarlog.core.pdf.LogbookLayout
@@ -282,7 +283,7 @@ class LogbookPdfWriter(private val context: Context) {
                         cell(c, "%02d".format(minutes % 60), mid, xs[i + 1], baseline(r + 1), text, "end")
                     }
                 } else {
-                    cell(c, valueOf(layout, col, f, minutes, display, texts), xs[i], xs[i + 1], baseline(r + 1), text, col.align)
+                    fittedCell(c, valueOf(layout, col, f, minutes, display, texts), xs[i], xs[i + 1], bodyTop + rowH * (r + 1), rowH, text, col.align)
                 }
             }
         }
@@ -379,6 +380,38 @@ class LogbookPdfWriter(private val context: Context) {
             else -> x0 + pad
         }
         c.drawText(shown, x, y, paint)
+    }
+
+    /**
+     * A flight's text in its cell: printed smaller, then on two lines, and only then cut with an ellipsis, as
+     * [CellFit] decides. One line keeps the baseline the other cells use; two lines are centred in the row.
+     */
+    private fun fittedCell(c: Canvas, s: String, x0: Float, x1: Float, rowTop: Float, rowH: Float, paint: Paint, align: String) {
+        if (s.isEmpty()) return
+        val pad = paint.textSize * 0.3f
+        val sized = Paint(paint)
+        val fitted = CellFit.fit(s, x1 - x0 - 2 * pad, rowH, paint.textSize) { text, size ->
+            sized.textSize = size
+            sized.measureText(text)
+        }
+        sized.textSize = fitted.size
+        val baselines = if (fitted.lines.size == 1) {
+            listOf(rowTop + rowH * 0.68f)
+        } else {
+            val m = sized.fontMetrics
+            val advance = fitted.size * 1.1f
+            val first = rowTop + (rowH - (advance - m.ascent + m.descent)) / 2 - m.ascent
+            fitted.lines.indices.map { first + it * advance }
+        }
+        fitted.lines.forEachIndexed { n, line ->
+            val w = sized.measureText(line)
+            val x = when (align) {
+                "end" -> x1 - pad - w
+                "center" -> x0 + (x1 - x0 - w) / 2
+                else -> x0 + pad
+            }
+            c.drawText(line, x, baselines[n], sized)
+        }
     }
 
     private fun fit(s: String, paint: Paint, width: Float): String {

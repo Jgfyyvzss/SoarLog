@@ -191,6 +191,11 @@ data class BackupSettings(
     @SerialName("backup_after_days") val backupAfterDays: Int = BackupSchedule.DEFAULT_AFTER_DAYS,
     @SerialName("pilot_name") val pilotName: String = "",
     @SerialName("pilot_identifiers") val pilotIdentifiers: List<BackupIdentifier> = emptyList(),
+    /**
+     * YYYY-MM-DD, or null (added 2026-12-08). Optional and without a format version change: an older app ignores it
+     * and restores everything else, and an unreadable value is dropped rather than refusing the file.
+     */
+    @SerialName("pilot_date_of_birth") val pilotDateOfBirth: String? = null,
     @SerialName("witness_signoff") val witnessSignoff: Boolean = false,
     /** The glider new hand-entered flights start with, or null. */
     @SerialName("default_glider_id") val defaultGliderId: String? = null,

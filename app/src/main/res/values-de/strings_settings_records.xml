@@ -32,6 +32,9 @@
     <!-- Settings -->
     <string name="settings_profile">Pilotenprofil</string>
     <string name="settings_profile_name_hint">Der Standardwert für den verantwortlichen Piloten bei Flügen als PIC, Fluglehrer und Coach.</string>
+    <string name="settings_profile_dob">Geburtsdatum</string>
+    <string name="settings_profile_dob_hint">Optional. Steht im Kopf des Flugbuch-PDFs und wird vorgeschlagen, wenn du dein WeGlide-Konto zum ersten Mal eingibst.</string>
+    <string name="settings_profile_dob_clear">Geburtsdatum löschen</string>
     <string name="settings_id_label">Bezeichnung</string>
     <string name="settings_id_number">Nummer</string>
     <string name="settings_id_add">Nummer hinzufügen</string>
