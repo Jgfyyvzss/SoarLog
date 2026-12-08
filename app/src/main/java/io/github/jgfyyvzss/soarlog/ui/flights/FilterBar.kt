@@ -55,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jgfyyvzss.soarlog.R
@@ -62,6 +63,7 @@ import io.github.jgfyyvzss.soarlog.core.ClockTime
 import io.github.jgfyyvzss.soarlog.core.Durations
 import io.github.jgfyyvzss.soarlog.core.FilterField
 import io.github.jgfyyvzss.soarlog.core.FlightFilter
+import io.github.jgfyyvzss.soarlog.core.ReleaseHeight
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.WitnessChoice
 import io.github.jgfyyvzss.soarlog.core.reversedRanges
@@ -150,7 +152,7 @@ fun FilterBar(modifier: Modifier = Modifier) {
     if (open) {
         FilterSheet(
             initial = filter,
-            offered = { it.offered(settings.recordTimes, settings.recordLandingPlace, settings.witnessSignoff) },
+            offered = { it.offered(settings.recordTimes, settings.recordLandingPlace, settings.witnessSignoff, settings.recordReleaseHeight) },
             options = options,
             onApply = { app.filter.set(it); open = false },
             onDismiss = { open = false },
@@ -179,6 +181,7 @@ private fun valueText(field: FilterField, f: FlightFilter, o: FilterOptions): St
         FilterField.ROLE -> Role.entries.filter { it in f.roles }.map { it.label() }.joinToString(", ")
         FilterField.PIC -> f.picNames.sorted().joinToString(", ")
         FilterField.DURATION -> range(f.durationMin?.let(Durations::formatHm), f.durationMax?.let(Durations::formatHm))
+        FilterField.RELEASE_HEIGHT -> range(f.releaseMin?.toString(), f.releaseMax?.toString())
         FilterField.LAUNCH_TIME -> range(f.launchFrom?.toString(), f.launchTo?.toString())
         FilterField.LANDING_TIME -> range(f.landingFrom?.toString(), f.landingTo?.toString())
         FilterField.LANDING_AIRFIELD -> names(o.airfields, f.landingAirfieldIds)
@@ -207,6 +210,7 @@ private fun fieldLabel(field: FilterField): String = stringResource(
         FilterField.ROLE -> R.string.totals_role
         FilterField.PIC -> R.string.flight_pic
         FilterField.DURATION -> R.string.flight_duration
+        FilterField.RELEASE_HEIGHT -> R.string.flight_release_height
         FilterField.LAUNCH_TIME -> R.string.filter_field_launch_time
         FilterField.LANDING_TIME -> R.string.filter_field_landing_time
         FilterField.LANDING_AIRFIELD -> R.string.flight_landing_airfield
@@ -217,7 +221,7 @@ private fun fieldLabel(field: FilterField): String = stringResource(
 )
 
 /** The typed entries, kept as text until Apply so a half-typed time is not lost; keyed by field and end. */
-private enum class Entry { DUR_MIN, DUR_MAX, LAUNCH_FROM, LAUNCH_TO, LANDING_FROM, LANDING_TO, LANDING_PLACE, NOTES }
+private enum class Entry { DUR_MIN, DUR_MAX, REL_MIN, REL_MAX, LAUNCH_FROM, LAUNCH_TO, LANDING_FROM, LANDING_TO, LANDING_PLACE, NOTES }
 
 /**
  * The filter sheet: one row per field in use, or one empty row; Add filter adds another. Rows combine with AND, the
@@ -239,6 +243,8 @@ private fun FilterSheet(
         mutableStateMapOf(
             Entry.DUR_MIN to (initial.durationMin?.let(Durations::formatHm) ?: ""),
             Entry.DUR_MAX to (initial.durationMax?.let(Durations::formatHm) ?: ""),
+            Entry.REL_MIN to (initial.releaseMin?.toString() ?: ""),
+            Entry.REL_MAX to (initial.releaseMax?.toString() ?: ""),
             Entry.LAUNCH_FROM to (initial.launchFrom?.toString() ?: ""),
             Entry.LAUNCH_TO to (initial.launchTo?.toString() ?: ""),
             Entry.LANDING_FROM to (initial.landingFrom?.toString() ?: ""),
@@ -253,6 +259,7 @@ private fun FilterSheet(
 
     val badTime = stringResource(R.string.filter_bad_time)
     val badDuration = stringResource(R.string.filter_bad_duration)
+    val badReleaseHeight = stringResource(R.string.filter_bad_release_height)
     val reversed = FilterField.entries.associateWith { stringResource(R.string.filter_range_reversed, fieldLabel(it)) }
 
     fun remove(index: Int) {
@@ -271,12 +278,19 @@ private fun FilterSheet(
         FilterField.entries.filter { it !in rows }.forEach { f = f.without(it) }
         fun time(e: Entry): Any? = entries[e].orEmpty().let { if (it.isBlank()) null else ClockTime.parseFormEntry(it) ?: Unreadable }
         fun duration(e: Entry): Any? = entries[e].orEmpty().let { if (it.isBlank()) null else Durations.parseFormEntry(it) ?: Unreadable }
+        fun height(e: Entry): Any? = entries[e].orEmpty().let { if (it.isBlank()) null else ReleaseHeight.parse(it) ?: Unreadable }
         fun text(e: Entry): String? = entries[e]?.trim()?.takeIf { it.isNotEmpty() }
         if (FilterField.DURATION in rows) {
             val min = duration(Entry.DUR_MIN)
             val max = duration(Entry.DUR_MAX)
             if (min == Unreadable || max == Unreadable) { error = badDuration; return null }
             f = f.copy(durationMin = min as Int?, durationMax = max as Int?)
+        }
+        if (FilterField.RELEASE_HEIGHT in rows) {
+            val min = height(Entry.REL_MIN)
+            val max = height(Entry.REL_MAX)
+            if (min == Unreadable || max == Unreadable) { error = badReleaseHeight; return null }
+            f = f.copy(releaseMin = min as Int?, releaseMax = max as Int?)
         }
         if (FilterField.LAUNCH_TIME in rows || FilterField.LANDING_TIME in rows) {
             val times = listOf(Entry.LAUNCH_FROM, Entry.LAUNCH_TO, Entry.LANDING_FROM, Entry.LANDING_TO).associateWith(::time)
@@ -354,6 +368,7 @@ private fun FilterSheet(
 
 private fun entriesOf(field: FilterField): List<Entry> = when (field) {
     FilterField.DURATION -> listOf(Entry.DUR_MIN, Entry.DUR_MAX)
+    FilterField.RELEASE_HEIGHT -> listOf(Entry.REL_MIN, Entry.REL_MAX)
     FilterField.LAUNCH_TIME -> listOf(Entry.LAUNCH_FROM, Entry.LAUNCH_TO)
     FilterField.LANDING_TIME -> listOf(Entry.LANDING_FROM, Entry.LANDING_TO)
     FilterField.LANDING_PLACE -> listOf(Entry.LANDING_PLACE)
@@ -391,12 +406,17 @@ private fun RowInput(
 ) {
     val numeric = KeyboardOptions(keyboardType = KeyboardType.Number)
     @Composable
-    fun pair(from: Entry, to: Entry, fromLabel: Int, toLabel: Int, hintFrom: String, hintTo: String) {
+    fun pair(
+        from: Entry, to: Entry, fromLabel: Int, toLabel: Int, hintFrom: String, hintTo: String,
+        // Times and durations show a colon as typed; a release height is a plain number of up to five digits.
+        colon: Boolean = true, accepts: (String) -> Boolean = { true },
+    ) {
+        val shown = if (colon) ColonTransformation else VisualTransformation.None
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(entries[from].orEmpty(), { onEntry(from, it) }, label = { Text(stringResource(fromLabel)) },
-                placeholder = { Text(hintFrom) }, singleLine = true, keyboardOptions = numeric, visualTransformation = ColonTransformation, modifier = Modifier.weight(1f))
-            OutlinedTextField(entries[to].orEmpty(), { onEntry(to, it) }, label = { Text(stringResource(toLabel)) },
-                placeholder = { Text(hintTo) }, singleLine = true, keyboardOptions = numeric, visualTransformation = ColonTransformation, modifier = Modifier.weight(1f))
+            OutlinedTextField(entries[from].orEmpty(), { if (accepts(it)) onEntry(from, it) }, label = { Text(stringResource(fromLabel)) },
+                placeholder = { Text(hintFrom) }, singleLine = true, keyboardOptions = numeric, visualTransformation = shown, modifier = Modifier.weight(1f))
+            OutlinedTextField(entries[to].orEmpty(), { if (accepts(it)) onEntry(to, it) }, label = { Text(stringResource(toLabel)) },
+                placeholder = { Text(hintTo) }, singleLine = true, keyboardOptions = numeric, visualTransformation = shown, modifier = Modifier.weight(1f))
         }
     }
     @Composable
@@ -429,6 +449,10 @@ private fun RowInput(
             }
         }
         FilterField.DURATION -> pair(Entry.DUR_MIN, Entry.DUR_MAX, R.string.filter_at_least, R.string.filter_at_most, "1:00", "3:00")
+        FilterField.RELEASE_HEIGHT -> pair(
+            Entry.REL_MIN, Entry.REL_MAX, R.string.filter_at_least, R.string.filter_at_most, "1000", "3000",
+            colon = false, accepts = ReleaseHeight::acceptsEntry,
+        )
         FilterField.LAUNCH_TIME -> pair(Entry.LAUNCH_FROM, Entry.LAUNCH_TO, R.string.filter_from, R.string.filter_to, "10:00", "12:00")
         FilterField.LANDING_TIME -> pair(Entry.LANDING_FROM, Entry.LANDING_TO, R.string.filter_from, R.string.filter_to, "14:00", "18:00")
         FilterField.LANDING_PLACE -> text(Entry.LANDING_PLACE)

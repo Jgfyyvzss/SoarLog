@@ -77,4 +77,15 @@ val MIGRATION_4_5 = logbookMigration(4, 5) { db ->
     SchemaSql.dropTriggers(db::execSQL)
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+/**
+ * Version 6 adds the flight's optional release height, with no unit (Record release height setting, 2026-12-04; the
+ * column was launch_height_ft in feet until 2026-12-07, never released). The flight triggers are dropped so the open
+ * callback recreates them with the new 0 to 99999 check; the old ones would otherwise stay, and new triggers must not
+ * reach a table without the column, where they fail when they fire.
+ */
+val MIGRATION_5_6 = logbookMigration(5, 6) { db ->
+    db.execSQL("ALTER TABLE flight ADD COLUMN release_height INTEGER")
+    SchemaSql.dropTriggers(db::execSQL)
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)

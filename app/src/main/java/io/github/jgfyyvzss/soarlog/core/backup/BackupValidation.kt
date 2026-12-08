@@ -2,6 +2,7 @@ package io.github.jgfyyvzss.soarlog.core.backup
 
 import io.github.jgfyyvzss.soarlog.core.ClockTime
 import io.github.jgfyyvzss.soarlog.core.Durations
+import io.github.jgfyyvzss.soarlog.core.ReleaseHeight
 import io.github.jgfyyvzss.soarlog.core.Keys
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.MsgKey
@@ -88,6 +89,7 @@ object BackupValidation {
             val launch = f.launchTime?.let { ClockTime.parse(it) ?: run { p += msg(MsgKey.BK_BAD_LAUNCH_TIME, n); null } }
             val landing = f.landingTime?.let { ClockTime.parse(it) ?: run { p += msg(MsgKey.BK_BAD_LANDING_TIME, n); null } }
             if (launch != null && landing != null && ClockTime.minutesBetween(launch, landing) == null) p += msg(MsgKey.BK_LANDING_BEFORE_LAUNCH, n)
+            f.releaseHeight?.let { if (!ReleaseHeight.isValid(it)) p += msg(MsgKey.BK_RELEASE_HEIGHT_RANGE, n, it) }
             ts(n, f.updatedAt); ts(n, f.deletedAt, nullable = true)
         }
         // Witness sign-offs: a missing photo or reference is repaired by BackupWitness, not refused here.

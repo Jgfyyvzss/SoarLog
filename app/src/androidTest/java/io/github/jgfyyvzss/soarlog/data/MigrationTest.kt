@@ -8,6 +8,7 @@ import io.github.jgfyyvzss.soarlog.core.Keys
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
@@ -23,10 +24,13 @@ class MigrationTest {
 
     private val aero = Keys.seededLaunchTypeId("Aero")
 
-    /** A version 1 database as the app created it, including the partial indexes, triggers and seeds. */
+    /**
+     * A version 1 database as the app created it, including the partial indexes, triggers and seeds. The rows go in
+     * before the triggers: today's triggers check columns a version 1 table does not have yet, such as
+     * release_height, and SQLite only notices that when a trigger fires.
+     */
     private fun createVersion1() {
         helper.createDatabase(dbName, 1).apply {
-            SchemaSql.createExtras(::execSQL)
             SchemaSql.seed(::execSQL)
             execSQL("INSERT INTO club (id, name, name_key, updated_at) VALUES ('c1', 'MBGC', 'mbgc', 1)")
             execSQL(
@@ -43,7 +47,67 @@ class MigrationTest {
                     "role, pic_name, source, updated_at) VALUES ('f1', 340, '2026-10-17', 271, 'g1', 'a1', 'c1', '$aero', " +
                     "'PIC', 'Pat', 'MANUAL', 1)",
             )
+            // Only the partial indexes version 1 had: the airfield code index (schema 5) needs a column this table
+            // lacks, and unlike a trigger an index fails as soon as it is created. Until 2026-12-06 this called
+            // SchemaSql.createExtras, so every test built on version 1 had failed since schema 5 (OGN, 2026-11-10).
+            SchemaSql.partialUniqueIndexes.filterNot { "live_airfield_code" in it }.forEach(::execSQL)
+            SchemaSql.triggers.forEach(::execSQL)
             close()
+        }
+    }
+
+    /** A version 5 database with one flight, its partial indexes and seeds; its triggers were the version 5 ones, dropped by the migration. */
+    private fun createVersion5() {
+        helper.createDatabase(dbName, 5).apply {
+            SchemaSql.seed(::execSQL)
+            execSQL(
+                "INSERT INTO airfield (id, name, name_key, latitude, longitude, incomplete, archived, updated_at, code) " +
+                    "VALUES ('a1', 'YMBT', 'ymbt', -36.73, 147.17, 0, 0, 1, 'YMBT')",
+            )
+            execSQL(
+                "INSERT INTO glider (id, registration, registration_key, type, incomplete, archived, updated_at) " +
+                    "VALUES ('g1', 'FQM', 'fqm', 'Hornet', 0, 0, 1)",
+            )
+            execSQL(
+                "INSERT INTO flight (id, log_no, date, duration_minutes, glider_id, airfield_id, launch_type_id, " +
+                    "role, pic_name, launch_time, landing_time, source, updated_at) VALUES ('f1', 340, '2026-10-17', 271, 'g1', 'a1', " +
+                    "'$aero', 'PIC', 'Pat', '13:05', '17:36', 'OGN', 1)",
+            )
+            SchemaSql.partialUniqueIndexes.forEach(::execSQL)
+            close()
+        }
+    }
+
+    @Test fun migrate5To6AddsReleaseHeightAndItsCheck() = runTest {
+        createVersion5()
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_5_6)
+        db.query("SELECT log_no, launch_time, source, release_height FROM flight WHERE id = 'f1'").use {
+            it.moveToFirst()
+            assertEquals(340, it.getInt(0))
+            assertEquals("13:05", it.getString(1))
+            assertEquals("OGN", it.getString(2))
+            assertTrue("an existing flight has no release height", it.isNull(3))
+        }
+        db.close()
+
+        // Room opens it and recreates the triggers, which now check the release height.
+        val room = openWithRoom()
+        try {
+            val w = room.openHelper.writableDatabase
+            w.query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name LIKE 'live_%'").use {
+                it.moveToFirst()
+                assertEquals(SchemaSql.partialIndexNames.size, it.getInt(0))
+            }
+            w.execSQL("UPDATE flight SET release_height = 2000 WHERE id = 'f1'")
+            w.execSQL("UPDATE flight SET release_height = 0 WHERE id = 'f1'")
+            assertEquals(0, room.flightDao().get("f1")?.releaseHeight)
+            try {
+                w.execSQL("UPDATE flight SET release_height = 100000 WHERE id = 'f1'")
+                fail("expected the trigger to reject a release height over 99999")
+            } catch (e: android.database.sqlite.SQLiteException) {
+            }
+        } finally {
+            room.close()
         }
     }
 

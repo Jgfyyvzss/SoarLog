@@ -141,7 +141,7 @@ class PdfExportViewModel(
                 val balances = if (f.isActive) null else repo.observeOpeningBalances().first().mapNotNull { b ->
                     Role.entries.firstOrNull { it.name == b.role }?.let { it to RoleTotal(b.minutes, b.flights) }
                 }.toMap()
-                val layout = LogbookLayout(entry.template, PdfOptions(s.instructionCountsAsPic, s.recordTimes, s.recordLandingPlace, balances))
+                val layout = LogbookLayout(entry.template, PdfOptions(s.instructionCountsAsPic, s.recordTimes, s.recordLandingPlace, balances, s.recordReleaseHeight))
                 val count = repo.countFlights(f)
                 val out = if (open != null) open() else shareFile.also { it.parentFile?.mkdirs() }.outputStream()
                 if (out == null) {

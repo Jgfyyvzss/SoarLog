@@ -230,6 +230,7 @@ data class PdfFlightRow(
     @ColumnInfo(name = "landing_time") val landingTime: String?,
     @ColumnInfo(name = "landing_airfield_name") val landingAirfieldName: String?,
     @ColumnInfo(name = "landing_place") val landingPlace: String?,
+    @ColumnInfo(name = "release_height") val releaseHeight: Int?,
     val notes: String?,
 )
 
@@ -261,7 +262,7 @@ object FlightQueries {
             """
             SELECT f.id, f.log_no, f.date, g.registration, g.type AS glider_type, a.name AS airfield_name, c.name AS club_name,
                    f.launch_type_id, lt.name AS launch_type_name, f.role, f.pic_name, f.duration_minutes,
-                   f.launch_time, f.landing_time, la.name AS landing_airfield_name, f.landing_place, f.notes
+                   f.launch_time, f.landing_time, la.name AS landing_airfield_name, f.landing_place, f.release_height, f.notes
             FROM flight f
             JOIN glider g ON g.id = f.glider_id
             JOIN airfield a ON a.id = f.airfield_id

@@ -124,10 +124,14 @@ class SchemaConstraintsTest {
         assertRejected { db.flightDao().insert(ok.copy(id = Keys.newId(), role = "DUAL")) }
         assertRejected { db.flightDao().insert(ok.copy(id = Keys.newId(), landingAirfieldId = a.id, landingPlace = "Paddock")) }
         assertRejected { db.flightDao().insert(ok.copy(id = Keys.newId(), launchTime = "13:00", landingTime = "12:59")) }
+        assertRejected { db.flightDao().insert(ok.copy(id = Keys.newId(), releaseHeight = -1)) }
+        assertRejected { db.flightDao().insert(ok.copy(id = Keys.newId(), releaseHeight = 100_000)) }
 
         db.flightDao().insert(ok)
         assertRejected { db.flightDao().update(ok.copy(durationMinutes = -5)) }
         db.flightDao().update(ok.copy(launchTime = "13:00", landingTime = "14:00", landingPlace = "Paddock"))
+        db.flightDao().update(ok.copy(releaseHeight = 0))
+        db.flightDao().update(ok.copy(releaseHeight = 99_999))
     }
 
     @Test fun repositoryReportsDuplicateLogNoHolder() = runTest {

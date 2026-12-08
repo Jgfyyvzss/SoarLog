@@ -12,6 +12,7 @@
     <string name="flight_airfield">Flugplatz</string>
     <string name="flight_club">Verein</string>
     <string name="flight_launch_type">Startart</string>
+    <string name="flight_release_height">Ausklinkhöhe</string>
     <string name="flight_pic">Verantwortlicher Pilot</string>
     <string name="flight_launch">Start</string>
     <string name="flight_landing">Landung</string>
@@ -73,6 +74,7 @@
     <string name="filter_clear_all">Alle zurücksetzen</string>
     <string name="filter_apply">Anwenden</string>
     <string name="filter_bad_time">Gib Zeiten als 24-Stunden-Ziffern ein, zum Beispiel 1305</string>
+    <string name="filter_bad_release_height">Gib Ausklinkhöhen als ganze Zahlen ein, höchstens 5 Ziffern, zum Beispiel 2000</string>
     <string name="filter_bad_duration">Gib Dauern als Ziffern oder H:MM ein, zum Beispiel 130 für 1:30</string>
     <string name="filter_range_reversed">%1$s: Von liegt nach Bis</string>
     <string name="filter_chip">%1$s: %2$s</string>

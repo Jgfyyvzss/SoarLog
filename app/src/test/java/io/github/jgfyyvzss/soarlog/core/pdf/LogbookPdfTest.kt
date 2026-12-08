@@ -64,6 +64,30 @@ class LogbookPdfTest {
         assertTrue(on.columns.any { it.field == Field.LAUNCH_TIME } && on.columns.any { it.field == Field.LANDING_PLACE })
     }
 
+    @Test fun theReleaseHeightFollowsTheLaunchTypeWithTheSettingOn() {
+        val t = template("simple.json")
+        val high = flight(1, Role.PIC, 60).copy(launchTypeId = "auto", launchTypeName = "Auto", releaseHeight = 2000)
+        val none = flight(2, Role.PIC, 30).copy(launchTypeId = "auto", launchTypeName = "Auto")
+
+        val on = LogbookLayout(t, options().copy(recordReleaseHeight = true))
+        assertEquals("Auto 2000", on.launchTypeText("Auto", high))
+        assertEquals("0 is printed too", "Auto 0", on.launchTypeText("Auto", high.copy(releaseHeight = 0)))
+        assertEquals("a flight without one shows the launch type alone", "Auto", on.launchTypeText("Auto", none))
+        assertEquals("no unit", "Winde 610", on.launchTypeText("Winde", high.copy(releaseHeight = 610)))
+
+        val off = LogbookLayout(t, options())
+        assertEquals("the setting off hides it", "Auto", off.launchTypeText("Auto", high))
+        assertEquals("no column of its own", off.columns.map { it.field }, on.columns.map { it.field })
+    }
+
+    @Test fun aTemplateWithAReleaseHeightColumnIsRefused() {
+        // There is no release height field: the height goes into the launch type column.
+        val read = LogbookTemplate.parse(
+            """{"format":"soarlog-pdf-template","name":"Heights","columns":[{"field":"date"},{"field":"launch_height"}]}""",
+        )
+        assertTrue(read is TemplateRead.Refused)
+    }
+
     @Test fun pagesCarryTotalsForwardAndMatchTheOnScreenTotals() {
         val t = template("compact.json").copy(rowsPerPage = 3)
         val flights = (1..7).map { flight(it, if (it % 2 == 0) Role.STUDENT else Role.PIC, it * 10) }

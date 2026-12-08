@@ -117,6 +117,7 @@ enum class Field {
     /** Airfield, then the club when there is one, for example `YMBT MBGC`. */
     @SerialName("place") PLACE,
     @SerialName("club") CLUB,
+    /** The launch type, followed by the release height when the Record release height Setting is on ("Auto 2000"). */
     @SerialName("launch_type") LAUNCH_TYPE,
     @SerialName("role") ROLE,
     @SerialName("pic") PIC,

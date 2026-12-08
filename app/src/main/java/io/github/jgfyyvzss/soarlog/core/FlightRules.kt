@@ -21,12 +21,14 @@ data class FlightDraft(
     val landingChoice: LandingChoice = LandingChoice.SAME_AS_DEPARTURE,
     val landingAirfieldId: String? = null,
     val landingPlace: String = "",
+    /** Digits only while typing; blank means no release height. */
+    val releaseHeightText: String = "",
     val notes: String = "",
 )
 
 enum class FlightField {
     LOG_NO, DATE, DURATION, GLIDER, AIRFIELD, CLUB, LAUNCH_TYPE, PIC_NAME,
-    LAUNCH_TIME, LANDING_TIME, LANDING_AIRFIELD, LANDING_PLACE,
+    LAUNCH_TIME, LANDING_TIME, LANDING_AIRFIELD, LANDING_PLACE, RELEASE_HEIGHT,
 }
 
 /** Facts from the database that validation needs. */
@@ -52,6 +54,8 @@ data class ValidFlight(
     val landingTime: ClockTime?,
     val landingAirfieldId: String?,
     val landingPlace: String?,
+    /** 0 to 99999 in the pilot's own unit and reference, or null when not recorded. */
+    val releaseHeight: Int?,
     val notes: String?,
 )
 
@@ -127,6 +131,13 @@ object FlightRules {
                 else landingPlace = draft.landingPlace.trim()
         }
 
+        // No warnings for the release height: any whole number up to five digits is accepted, 0 included.
+        val releaseHeight = if (draft.releaseHeightText.isBlank()) null else {
+            ReleaseHeight.parse(draft.releaseHeightText).also {
+                if (it == null) errors[FlightField.RELEASE_HEIGHT] = msg(MsgKey.RELEASE_HEIGHT_FORMAT)
+            }
+        }
+
         if (errors.isNotEmpty()) return FlightValidation.Invalid(errors, warnings)
 
         return FlightValidation.Valid(
@@ -144,6 +155,7 @@ object FlightRules {
                 landingTime = landing,
                 landingAirfieldId = landingAirfieldId,
                 landingPlace = landingPlace,
+                releaseHeight = releaseHeight,
                 notes = draft.notes.trim().ifEmpty { null },
             ),
             warnings,

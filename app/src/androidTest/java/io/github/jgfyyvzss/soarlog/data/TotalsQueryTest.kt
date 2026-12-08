@@ -93,6 +93,15 @@ class TotalsQueryTest {
         assertEquals(emptyMap<Role, RoleTotal>(), totals(FlightFilter(gliderIds = setOf("g2"), roles = setOf(Role.STUDENT))))
     }
 
+    @Test fun releaseHeightRangeLeavesOutFlightsWithoutOne() = runTest {
+        mapOf(1 to 2000, 2 to 900, 4 to 0).forEach { (n, h) -> db.flightDao().update(db.flightDao().get("f$n")!!.copy(releaseHeight = h)) }
+        assertEquals(listOf(1), listedLogNos(FlightFilter(releaseMin = 1000)))
+        assertEquals(listOf(4, 2), listedLogNos(FlightFilter(releaseMax = 999)))
+        assertEquals("0 counts; flights 3 and 5 have none", listOf(4, 2, 1), listedLogNos(FlightFilter(releaseMin = 0)))
+        assertEquals(listOf(2), listedLogNos(FlightFilter(releaseMin = 900, releaseMax = 900)))
+        assertEquals(1, totals(FlightFilter(releaseMin = 1000)).values.sumOf { it.flights })
+    }
+
     @Test fun totalsServiceAddsOpeningBalancesOnlyWithoutAFilter() = runTest {
         val balances = repo.observeOpeningBalances().first().map {
             if (it.role == Role.PIC.name) it.copy(minutes = 6000, flights = 300, asOfDate = "2025-12-31") else it

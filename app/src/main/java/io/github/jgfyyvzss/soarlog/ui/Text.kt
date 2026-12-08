@@ -29,6 +29,7 @@ fun MsgKey.res(): Int = when (this) {
     MsgKey.PIC_REQUIRED -> R.string.msg_pic_required
     MsgKey.PIC_OTHER_REQUIRED -> R.string.msg_pic_other_required
     MsgKey.TIME_FORMAT -> R.string.msg_time_format
+    MsgKey.RELEASE_HEIGHT_FORMAT -> R.string.msg_release_height_format
     MsgKey.LANDING_AFTER_LAUNCH -> R.string.msg_landing_after_launch
     MsgKey.LANDING_AIRFIELD_REQUIRED -> R.string.msg_landing_airfield_required
     MsgKey.LANDING_PLACE_REQUIRED -> R.string.msg_landing_place_required
@@ -71,6 +72,7 @@ fun MsgKey.res(): Int = when (this) {
     MsgKey.CSV_EXPECT_LAUNCH_TYPE -> R.string.msg_csv_expect_launch_type
     MsgKey.CSV_EXPECT_PIC -> R.string.msg_csv_expect_pic
     MsgKey.CSV_EXPECT_TIME -> R.string.msg_csv_expect_time
+    MsgKey.CSV_EXPECT_RELEASE_HEIGHT -> R.string.msg_csv_expect_release_height
     MsgKey.CSV_EXPECT_AFTER_LAUNCH -> R.string.msg_csv_expect_after_launch
     MsgKey.CSV_OVERWRITE_DIFFERS -> R.string.msg_csv_overwrite_differs
     MsgKey.CSV_EXPECT_ONE_LANDING -> R.string.msg_csv_expect_one_landing
@@ -152,6 +154,7 @@ fun MsgKey.res(): Int = when (this) {
     MsgKey.BK_UNKNOWN_SOURCE -> R.string.msg_bk_unknown_source
     MsgKey.BK_NO_PIC -> R.string.msg_bk_no_pic
     MsgKey.BK_BAD_LAUNCH_TIME -> R.string.msg_bk_bad_launch_time
+    MsgKey.BK_RELEASE_HEIGHT_RANGE -> R.string.msg_bk_release_height_range
     MsgKey.BK_BAD_LANDING_TIME -> R.string.msg_bk_bad_landing_time
     MsgKey.BK_LANDING_BEFORE_LAUNCH -> R.string.msg_bk_landing_before_launch
     MsgKey.BK_BALANCE_ROLE -> R.string.msg_bk_balance_role

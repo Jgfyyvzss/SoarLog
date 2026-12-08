@@ -9,6 +9,11 @@ import org.junit.Test
 class BackupCodecTest {
     private fun ok(text: String) = (BackupCodec.decode(text) as DecodeResult.Ok).file
     private fun refused(text: String) = (BackupCodec.decode(text) as DecodeResult.Refused).message.english()
+    /**
+     * The current version as the file writes it. The tests use this and [BACKUP_FORMAT_VERSION] rather than a fixed
+     * number (changed 2026-12-06, at format 5), so a new format version does not break them: they had "4" written in.
+     */
+    private val current = "\"format_version\": $BACKUP_FORMAT_VERSION"
 
     @Test fun encodeDecodeEncodeIsIdentical() {
         val first = BackupCodec.encode(BackupTestData.file())
@@ -19,7 +24,7 @@ class BackupCodecTest {
     @Test fun arraysAreSortedAndKeysInFixedOrder() {
         val text = BackupCodec.encode(BackupTestData.file())
         assertEquals(listOf("f0", "f1", "f2"), ok(text).flights.map { it.id })
-        assertTrue(text.startsWith("{\n  \"format\": \"glider-logbook-backup\",\n  \"format_version\": 4,\n  \"exported_at\""))
+        assertTrue(text.startsWith("{\n  \"format\": \"glider-logbook-backup\",\n  $current,\n  \"exported_at\""))
         val order = listOf("\"launch_types\"", "\"clubs\"", "\"airfields\"", "\"gliders\"", "\"flights\"", "\"witness_signoffs\"", "\"opening_balances\"", "\"import_batches\"", "\"settings\"")
         assertEquals(order, order.sortedBy { text.indexOf(it) })
         assertTrue("nulls are written", text.contains("\"deleted_at\": null"))
@@ -37,7 +42,7 @@ class BackupCodecTest {
         assertTrue(refused("not json").contains("not valid JSON"))
         assertTrue(refused("""{"format":"something-else","format_version":1}""").contains("not a logbook backup"))
         assertTrue(refused("""{"format":"glider-logbook-backup"}""").contains("no format version"))
-        assertTrue(refused("""{"format":"glider-logbook-backup","format_version":5}""").contains("newer version"))
+        assertTrue(refused("""{"format":"glider-logbook-backup","format_version":${BACKUP_FORMAT_VERSION + 1}}""").contains("newer version"))
     }
 
     @Test fun ignoresUnknownFieldsAndFillsDefaults() {
@@ -48,8 +53,8 @@ class BackupCodecTest {
     }
 
     @Test fun aVersion3FileUpgradesWithNoAirfieldCodes() {
-        val v3 = BackupCodec.encode(BackupTestData.file()).replace("\"format_version\": 4", "\"format_version\": 3")
-            .replace("\"code\": null,", "")
+        val v3 = BackupCodec.encode(BackupTestData.file()).replace(current, "\"format_version\": 3")
+            .replace("\"code\": null,", "").replace("\"release_height\": null,", "").replace("\"record_release_height\": false,", "")
         val file = ok(v3)
         assertEquals(BACKUP_FORMAT_VERSION, file.formatVersion)
         assertTrue(file.airfields.isNotEmpty() && file.airfields.all { it.code == null })
@@ -70,6 +75,45 @@ class BackupCodecTest {
         assertTrue("a deleted airfield may keep the code", BackupValidation.validate(deleted).isEmpty())
     }
 
+    @Test fun releaseHeightAndItsSettingRoundTrip() {
+        val base = BackupTestData.file()
+        val tall = base.copy(
+            flights = base.flights.map { if (it.id == "f1") it.copy(releaseHeight = 2000) else if (it.id == "f2") it.copy(releaseHeight = 0) else it },
+            settings = base.settings.copy(recordReleaseHeight = true),
+        )
+        val first = BackupCodec.encode(tall)
+        assertEquals("export, import, export is identical", first, BackupCodec.encode(ok(first)))
+        assertTrue(first.contains("\"release_height\": 2000,"))
+        assertTrue("null when unused", first.contains("\"release_height\": null,"))
+        assertTrue(first.contains("\"record_release_height\": true,"))
+        assertTrue("no unit in the file", !first.contains("_ft") && !first.contains("feet"))
+        val back = ok(first)
+        assertEquals(mapOf("f0" to null, "f1" to 2000, "f2" to 0), back.flights.associate { it.id to it.releaseHeight })
+        assertTrue(back.settings.recordReleaseHeight)
+        assertTrue(BackupValidation.validate(tall).isEmpty())
+    }
+
+    @Test fun aVersion4FileUpgradesWithNoReleaseHeights() {
+        // A version 4 file as an app before 2026-12-04 wrote it: no release heights and no Record release height setting.
+        val v4 = BackupCodec.encode(BackupTestData.file()).replace(current, "\"format_version\": 4")
+            .replace("\"release_height\": null,", "").replace("\"record_release_height\": false,", "")
+        assertTrue(!v4.contains("release_height"))
+        val file = ok(v4)
+        assertEquals(BACKUP_FORMAT_VERSION, file.formatVersion)
+        assertTrue(file.flights.isNotEmpty() && file.flights.all { it.releaseHeight == null })
+        assertTrue(!file.settings.recordReleaseHeight)
+        assertEquals("its upgraded export matches a current one", BackupCodec.encode(BackupTestData.file()), BackupCodec.encode(file))
+    }
+
+    @Test fun aReleaseHeightOutOfRangeRefusesTheFile() {
+        val base = BackupTestData.file()
+        val bad = base.copy(flights = base.flights.map { if (it.id == "f1") it.copy(releaseHeight = 100_000) else if (it.id == "f2") it.copy(releaseHeight = -1) else it })
+        assertEquals(
+            listOf("Flight 341: release height -1 is out of range", "Flight 340: release height 100000 is out of range"),
+            BackupValidation.validate(bad).map { it.english() },
+        )
+    }
+
     @Test fun ognIsAKnownFlightSource() {
         val base = BackupTestData.file()
         val ogn = base.copy(flights = base.flights.map { it.copy(source = "OGN") })
@@ -78,7 +122,7 @@ class BackupCodecTest {
 
     @Test fun theOldJsonVersionsAreRefusedWithTheWayBack() {
         for (v in 1..2) {
-            val old = BackupCodec.encode(BackupTestData.file()).replace("\"format_version\": 4", "\"format_version\": $v")
+            val old = BackupCodec.encode(BackupTestData.file()).replace(current, "\"format_version\": $v")
             assertEquals(
                 "This backup is a .json file from an older version of SoarLog. To use it, install SoarLog $LAST_JSON_BACKUP_APP, " +
                     "restore the backup there, then update the app.",

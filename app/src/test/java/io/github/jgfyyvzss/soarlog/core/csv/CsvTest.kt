@@ -112,10 +112,35 @@ class CsvTest {
         assertEquals("09:30", imp.flights.single().launchTime.toString())
     }
 
+    @Test fun releaseHeightIsAWholeNumberUpToFiveDigits() {
+        val imp = flights(
+            "date,glider,duration,airfield,role,pic,release_height",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,2000",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,0",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,99999",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,100000",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,610m",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,-5",
+            "2026-10-17,FQM,60,YMBT,PIC,Pat,1500.5",
+        )
+        assertEquals(
+            listOf(
+                "Row 6, release_height: found 100000, expected a whole number, 0 to 99999",
+                "Row 7, release_height: found 610m, expected a whole number, 0 to 99999",
+                "Row 8, release_height: found -5, expected a whole number, 0 to 99999",
+                "Row 9, release_height: found 1500.5, expected a whole number, 0 to 99999",
+            ),
+            messages(imp),
+        )
+        assertEquals(listOf(2000, 0, null, 99999), imp.flights.map { it.releaseHeight })
+        assertTrue("a known column, so no unused-column warning", imp.warnings.isEmpty())
+    }
+
     @Test fun exportReimportsCleanly() {
         val text = FlightCsv.export(
             listOf(
-                FlightCsv.ExportRow(5, "2026-10-17", "FQM", "YMBT", "MBGC", "Winch", "PIC", "Pat", 271, "13:05", "17:36", null, "Paddock, near hill", "a \"quote\""),
+                FlightCsv.ExportRow(5, "2026-10-17", "FQM", "YMBT", "MBGC", "Winch", "PIC", "Pat", 271, "13:05", "17:36", null, "Paddock, near hill", 2500, "a \"quote\""),
             ),
         )
         val imp = FlightCsv.parse(text, known)
@@ -123,13 +148,15 @@ class CsvTest {
         val f = imp.flights.single()
         assertEquals(271, f.durationMinutes)
         assertEquals("Paddock, near hill", f.landingPlace)
+        assertEquals(2500, f.releaseHeight)
+        assertTrue("release_height sits between landing_place and notes", text.contains(",\"Paddock, near hill\",2500,"))
         assertEquals("a \"quote\"", f.notes)
         assertTrue(text.startsWith(Csv.BOM + FlightCsv.exportColumns.joinToString(",")))
     }
 
     @Test fun witnessColumnsAreExportedButNeverImported() {
         val row = FlightCsv.ExportRow(
-            5, "2026-10-17", "FQM", "YMBT", null, "Winch", "STUDENT", "Lee Instructor", 30, null, null, null, null, null,
+            5, "2026-10-17", "FQM", "YMBT", null, "Winch", "STUDENT", "Lee Instructor", 30, null, null, null, null, null, null,
             witnessedBy = FlightCsv.witnessedBy("Lee Instructor", "GFA 1"), witnessedOn = "2026-10-18",
         )
         val text = FlightCsv.export(listOf(row), witness = true)
