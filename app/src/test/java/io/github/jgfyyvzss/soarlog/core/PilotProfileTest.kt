@@ -3,10 +3,12 @@ package io.github.jgfyyvzss.soarlog.core
 import io.github.jgfyyvzss.soarlog.core.weglide.WeGlideCredentials
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The pilot profile's date of birth: reading it, the PDF pilot line and the WeGlide starting value. */
+/** The pilot profile's date of birth: reading it, the PDF pilot line, the WeGlide starting value and the start-up reminder. */
 class PilotProfileTest {
     private val dob = LocalDate.of(1960, 1, 2)
 
@@ -30,6 +32,14 @@ class PilotProfileTest {
         assertEquals("Pat Pilot · ARN 123456", PilotProfile.pilotLine("Pat Pilot", null, listOf("Licence" to " ", "ARN" to "123456")))
         assertEquals("DOB 2 Jan 1960", PilotProfile.pilotLine("", "DOB 2 Jan 1960", emptyList()))
         assertEquals("", PilotProfile.pilotLine(" ", null, emptyList()))
+    }
+
+    @Test fun theReminderIsDueUntilBothTheNameAndTheDateOfBirthAreSet() {
+        assertTrue("an empty profile", PilotProfile.missingDetails("", null))
+        assertTrue("no date of birth", PilotProfile.missingDetails("Pat Pilot", null))
+        assertTrue("no name", PilotProfile.missingDetails("", dob))
+        assertTrue("a name of only spaces", PilotProfile.missingDetails(" \t ", dob))
+        assertFalse("both set", PilotProfile.missingDetails(" Pat Pilot ", dob))
     }
 
     @Test fun weGlideStartsFromTheProfileOnlyWhenNothingIsSaved() {

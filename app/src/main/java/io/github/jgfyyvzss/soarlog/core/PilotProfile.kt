@@ -8,6 +8,12 @@ import java.time.LocalDate
  * account is first entered.
  */
 object PilotProfile {
+    /**
+     * Whether the profile still lacks the name or the date of birth, so the app suggests adding them when it starts
+     * (a reminder only: nothing is blocked; added 2026-12-09). A name of only spaces counts as missing.
+     */
+    fun missingDetails(name: String, dateOfBirth: LocalDate?): Boolean = name.isBlank() || dateOfBirth == null
+
     /** A stored or backed-up date (YYYY-MM-DD), or null when blank or unreadable, so a bad value is simply dropped. */
     fun parseDateOfBirth(text: String?): LocalDate? =
         text?.trim()?.takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
