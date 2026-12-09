@@ -55,6 +55,8 @@ data class Settings(
     val backupFolderUri: String? = null,
     val lastBackupAt: Long? = null,
     val firstRunDone: Boolean = false,
+    /** "Don't ask again" on the start-up reminder to add the name and date of birth (added 2026-12-09). */
+    val profileReminderOff: Boolean = false,
 ) {
     fun toBackup() = BackupSettings(
         hoursDisplay = hoursDisplay.name,
@@ -98,6 +100,7 @@ class SettingsRepository(context: Context) {
         val backupFolderUri = stringPreferencesKey("backup_folder_uri")
         val lastBackupAt = longPreferencesKey("last_backup_at")
         val firstRunDone = booleanPreferencesKey("first_run_done")
+        val profileReminderOff = booleanPreferencesKey("profile_reminder_off")
     }
 
     val settings: Flow<Settings> = store.data.map { it.toSettings() }
@@ -122,6 +125,7 @@ class SettingsRepository(context: Context) {
         backupFolderUri = this[K.backupFolderUri],
         lastBackupAt = this[K.lastBackupAt],
         firstRunDone = this[K.firstRunDone] ?: false,
+        profileReminderOff = this[K.profileReminderOff] ?: false,
     )
 
     private fun encodeIdentifiers(identifiers: List<PilotIdentifier>) = json.encodeToString(
@@ -194,6 +198,11 @@ class SettingsRepository(context: Context) {
 
     suspend fun setFirstRunDone() {
         store.edit { it[K.firstRunDone] = true }
+    }
+
+    /** The pilot chose "Don't ask again": the start-up profile reminder never shows on this device again. */
+    suspend fun setProfileReminderOff() {
+        store.edit { it[K.profileReminderOff] = true }
     }
 
     /** Restore only: replaces every backed-up setting, including the pilot profile. */

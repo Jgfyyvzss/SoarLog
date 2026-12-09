@@ -11,7 +11,22 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import io.github.jgfyyvzss.soarlog.core.PilotProfile
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -134,6 +149,7 @@ private fun MainScreens() {
             nav.navigate(IgcImportRoute) { popUpTo<IgcImportRoute> { inclusive = true } }
         }
     }
+    ProfileReminder(onSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } })
     val title = current?.label ?: when {
         destination?.hasRoute(SettingsRoute::class) == true -> R.string.title_settings
         destination?.hasRoute(ClubsRoute::class) == true -> R.string.title_clubs
@@ -296,6 +312,51 @@ private fun MainScreens() {
             composable<PdfRoute> { PdfExportScreen() }
         }
     }
+}
+
+/**
+ * Suggests adding the name and date of birth when the app starts and the profile lacks either (spec: Pilot profile,
+ * start-up reminder). A reminder only: Cancel closes it and nothing is blocked. Checked once per app start, so a
+ * rotation does not show it again; "Don't ask again" turns it off on this device for good.
+ */
+@Composable
+private fun ProfileReminder(onSettings: () -> Unit) {
+    val app = appContainer()
+    val scope = rememberCoroutineScope()
+    var checked by rememberSaveable { mutableStateOf(false) }
+    var show by rememberSaveable { mutableStateOf(false) }
+    var dontAsk by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (checked) return@LaunchedEffect
+        checked = true
+        val s = app.settings.settings.first()
+        show = !s.profileReminderOff && PilotProfile.missingDetails(s.pilotName, s.pilotDateOfBirth)
+    }
+    if (!show) return
+
+    fun close(then: () -> Unit = {}) {
+        show = false
+        if (dontAsk) scope.launch { app.settings.setProfileReminderOff() }
+        then()
+    }
+    AlertDialog(
+        onDismissRequest = { close() },
+        title = { Text(stringResource(R.string.profile_reminder_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.profile_reminder_text))
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { dontAsk = !dontAsk },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = dontAsk, onCheckedChange = null)
+                    Text(stringResource(R.string.profile_reminder_dont_ask), Modifier.padding(start = 8.dp))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { close(onSettings) }) { Text(stringResource(R.string.title_settings)) } },
+        dismissButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.common_cancel)) } },
+    )
 }
 
 /** Switches tabs, keeping each tab's own back stack. */

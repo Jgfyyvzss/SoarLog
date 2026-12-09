@@ -5,6 +5,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 ## First run
 - **Start fresh:** an empty logbook.
 - **Restore from backup:** load a backup (.zip) file, including settings and pilot profile.
+- **Pilot profile reminder:** while your name or date of birth is missing, the app suggests adding them when it starts. **Settings** takes you there, **Cancel** closes it; tick **Don't ask again** to stop the reminder.
 
 ## Home
 - **New flight:** opens a blank flight form.
