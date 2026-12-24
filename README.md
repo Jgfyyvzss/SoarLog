@@ -4,6 +4,8 @@ A pilot flight logbook for gliding.
 ### Basic Help file for the impatient:
 [Basic Help](docs/help.md)
 
+[Installing after Google blocks sideloading in 2027](docs/install.md)
+
 ## Why:
 I wanted to ditch my paper logbook and the double handling I was doing keeping both a digital (Memento database) and paper logbook.  
 
