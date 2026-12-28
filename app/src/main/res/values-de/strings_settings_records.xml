@@ -43,6 +43,9 @@
     <string name="settings_id_arn">ARN</string>
     <string name="settings_profile_save">Profil speichern</string>
     <string name="settings_profile_saved">Profil gespeichert</string>
+    <string name="profile_reminder_title">Pilotenprofil</string>
+    <string name="profile_reminder_text">Trage Namen und Geburtsdatum in dein Profil ein. Der Name wird bei neuen Flügen als verantwortlicher Pilot vorgeschlagen, und das Geburtsdatum steht im Flugbuch-PDF.</string>
+    <string name="profile_reminder_dont_ask">Nicht mehr fragen</string>
     <string name="settings_flight_form">Flugformular</string>
     <string name="settings_record_place">Landeort erfassen</string>
     <string name="settings_record_place_hint">Fügt dem Flugformular einen Landeort hinzu, für Außenlandungen.</string>

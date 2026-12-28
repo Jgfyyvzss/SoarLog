@@ -43,6 +43,9 @@
     <string name="settings_id_arn">ARN</string>
     <string name="settings_profile_save">Save profile</string>
     <string name="settings_profile_saved">Profile saved</string>
+    <string name="profile_reminder_title">Your pilot profile</string>
+    <string name="profile_reminder_text">We suggest adding your name and date of birth to your profile. Your name fills in the pilot in command on new flights, and your date of birth is printed in the logbook PDF.</string>
+    <string name="profile_reminder_dont_ask">Don\'t ask again</string>
     <string name="settings_flight_form">Flight form</string>
     <string name="settings_record_place">Record landing place</string>
     <string name="settings_record_place_hint">Adds a landing place to the flight form, for outlandings.</string>
