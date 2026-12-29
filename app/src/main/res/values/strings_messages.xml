@@ -14,6 +14,10 @@
     <string name="msg_launch_type_required">Choose a launch type</string>
     <string name="msg_pic_required">Enter the pilot in command</string>
     <string name="msg_pic_other_required">Enter the name of the pilot in command</string>
+    <!-- %1$s is the role, such as Student or Mutual-P2 -->
+    <string name="msg_pic_is_owner">On a %1$s flight, enter the other pilot as pilot in command, not yourself</string>
+    <string name="msg_p2_blank">P2 is blank</string>
+    <string name="msg_p2_is_owner">P2 is your own name</string>
     <string name="msg_time_format">Enter a 24-hour time, for example 1305</string>
     <string name="msg_release_height_format">Enter the height as a whole number, up to 5 digits, for example 2000</string>
     <string name="msg_landing_after_launch">Landing must be after launch</string>
@@ -58,9 +62,13 @@
     <string name="msg_csv_expect_duration_range">between 1 minute and 24:00</string>
     <string name="msg_csv_expect_registration">a glider registration</string>
     <string name="msg_csv_expect_airfield">an airfield name</string>
-    <string name="msg_csv_expect_role">PIC, STUDENT, INSTRUCTOR, COACH or MUTUAL</string>
+    <string name="msg_csv_expect_role">PIC, STUDENT, INSTRUCTOR, COACH, MUTUAL_PIC or MUTUAL</string>
     <string name="msg_csv_expect_launch_type">one of %1$s</string>
     <string name="msg_csv_expect_pic">the name of the pilot in command on a %1$s row</string>
+    <string name="msg_csv_expect_no_p2">blank on a %1$s row</string>
+    <string name="msg_csv_p2_blank">Rows with no P2 name on an Instructor, Coach or Mutual-PIC flight: %1$d</string>
+    <string name="msg_csv_p2_is_owner">Rows with your own name as P2: %1$d</string>
+    <string name="msg_csv_pic_is_owner">Rows with your own name as pilot in command on a Student or Mutual-P2 flight: %1$d</string>
     <string name="msg_csv_expect_time">HH:MM</string>
     <string name="msg_csv_expect_release_height">a whole number, 0 to 99999</string>
     <string name="msg_csv_expect_after_launch">a time after the launch time %1$s</string>

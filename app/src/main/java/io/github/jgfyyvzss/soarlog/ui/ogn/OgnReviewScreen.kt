@@ -32,9 +32,9 @@ import io.github.jgfyyvzss.soarlog.core.FlightRules
 import io.github.jgfyyvzss.soarlog.core.FlightValidation
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.MsgKey
-import io.github.jgfyyvzss.soarlog.core.PicName
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.msg
+import io.github.jgfyyvzss.soarlog.core.withRole
 import io.github.jgfyyvzss.soarlog.data.ClubEntity
 import io.github.jgfyyvzss.soarlog.data.FlightLabel
 import io.github.jgfyyvzss.soarlog.data.FlightListRow
@@ -126,7 +126,7 @@ class OgnReviewViewModel(
     fun setRoleAll(role: Role) = viewModelScope.launch {
         val profile = settingsRepo.settings.first().pilotName
         session.updateReview { rows ->
-            rows.map { it.copy(draft = it.draft.copy(role = role, picName = PicName.afterRoleChange(it.draft.picName, role, profile))) }
+            rows.map { it.copy(draft = it.draft.withRole(role, profile)) }
         }
     }
 

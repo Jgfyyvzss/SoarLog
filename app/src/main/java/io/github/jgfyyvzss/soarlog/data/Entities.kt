@@ -142,6 +142,8 @@ data class FlightEntity(
     @ColumnInfo(name = "launch_type_id") val launchTypeId: String,
     val role: String,
     @ColumnInfo(name = "pic_name") val picName: String,
+    /** Who flew with the owner in command, or null. Added in schema version 7. Not part of the witness seal. */
+    @ColumnInfo(name = "p2_name") val p2Name: String? = null,
     @ColumnInfo(name = "launch_time") val launchTime: String? = null,
     @ColumnInfo(name = "landing_time") val landingTime: String? = null,
     @ColumnInfo(name = "landing_airfield_id") val landingAirfieldId: String? = null,

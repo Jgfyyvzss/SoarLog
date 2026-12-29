@@ -58,7 +58,7 @@ class SchemaConstraintsTest {
         assertEquals(Keys.seededLaunchTypes.map(Keys::seededLaunchTypeId), types.map { it.id })
         val c = db.query("SELECT COUNT(*), SUM(minutes), SUM(flights) FROM opening_balance", null)
         c.moveToFirst()
-        assertEquals(5, c.getInt(0))
+        assertEquals("one per role", 6, c.getInt(0))
         assertEquals(0, c.getInt(1))
         assertEquals(0, c.getInt(2))
         c.close()

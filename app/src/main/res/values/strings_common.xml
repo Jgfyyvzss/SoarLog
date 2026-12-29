@@ -33,7 +33,9 @@
     <string name="role_student">Student</string>
     <string name="role_instructor">Instructor</string>
     <string name="role_coach">Coach</string>
-    <string name="role_mutual">Mutual</string>
+    <!-- Shared flying: Mutual-PIC with the owner in command, Mutual-P2 with the other pilot in command -->
+    <string name="role_mutual_pic">Mutual-PIC</string>
+    <string name="role_mutual">Mutual-P2</string>
     <string name="role_dual">Dual</string>
 
     <!-- The seeded launch types, shown in the pilot's language until renamed. -->

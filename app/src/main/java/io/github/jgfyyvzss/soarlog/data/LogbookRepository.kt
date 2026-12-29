@@ -14,6 +14,7 @@ import io.github.jgfyyvzss.soarlog.core.MsgKey
 import io.github.jgfyyvzss.soarlog.core.msg
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.RoleTotal
+import io.github.jgfyyvzss.soarlog.core.UsedName
 import io.github.jgfyyvzss.soarlog.core.ValidFlight
 import io.github.jgfyyvzss.soarlog.core.witness.SealStatus
 import io.github.jgfyyvzss.soarlog.core.witness.WitnessSeal
@@ -44,6 +45,8 @@ sealed interface ImportCreateResult {
 class LogbookRepository(
     private val db: LogbookDatabase,
     private val now: () -> Long = System::currentTimeMillis,
+    /** The logbook owner's name from the pilot profile, or blank, for the pilot-in-command and P2 rules. */
+    private val profileName: suspend () -> String = { "" },
 ) {
     private val gliders = db.gliderDao()
     private val airfields = db.airfieldDao()
@@ -147,6 +150,7 @@ class LogbookRepository(
                         r.launchTypeId, r.launchTypeName, Role.entries.firstOrNull { it.name == r.role } ?: Role.PIC, r.picName,
                         r.durationMinutes, r.launchTime, r.landingTime, r.landingAirfieldName ?: r.landingPlace, r.notes,
                         witnesses[r.id]?.witnessName, witnesses[r.id]?.witnessIdentifier, releaseHeight = r.releaseHeight,
+                        p2 = r.p2Name,
                     ),
                 )
             }
@@ -242,7 +246,10 @@ class LogbookRepository(
 
     fun observeLaunchTypes(): Flow<List<LaunchTypeEntity>> = launchTypes.observeAll()
 
-    fun observePicNames(): Flow<List<String>> = flights.observePicNames()
+    /** The pilot-in-command and P2 names on live flights, in alphabetical order as written. */
+    fun observePilotNames(): Flow<List<UsedName>> = flights.observePilotNames().map { rows ->
+        rows.mapNotNull { r -> runCatching { UsedName(r.name, LocalDate.parse(r.lastDate)) }.getOrNull() }
+    }
 
     suspend fun saveLaunchType(id: String?, name: String, archived: Boolean): SaveResult {
         val trimmed = name.trim()
@@ -277,7 +284,7 @@ class LogbookRepository(
 
     fun observeOpeningBalances(): Flow<List<OpeningBalanceEntity>> = openingBalances.observeAll()
 
-    /** Saves the five balances together. Minutes and flights must not be negative. */
+    /** Saves the balances, one per role, together. Minutes and flights must not be negative. */
     suspend fun saveOpeningBalances(balances: List<OpeningBalanceEntity>): SaveResult {
         if (balances.any { it.minutes < 0 || it.flights < 0 }) return SaveResult.Rejected(msg(MsgKey.BALANCES_NEGATIVE))
         val time = now()
@@ -293,7 +300,7 @@ class LogbookRepository(
         val logNo = FlightRules.parseLogNo(draft.logNoText)
         val holder = logNo?.let { flights.liveHolderOf(it, id ?: "") }
         val clubCount = draft.airfieldId?.let { airfields.clubsFor(it).size } ?: 0
-        return FlightRules.validate(draft, FlightContext(clubCount, holder?.describe()))
+        return FlightRules.validate(draft, FlightContext(clubCount, holder?.describe(), profileName()))
     }
 
     /**
@@ -338,6 +345,7 @@ class LogbookRepository(
                 launchTypeId = f.launchTypeId,
                 role = f.role.name,
                 picName = f.picName,
+                p2Name = f.p2Name,
                 launchTime = f.launchTime?.toString(),
                 landingTime = f.landingTime?.toString(),
                 landingAirfieldId = f.landingAirfieldId,

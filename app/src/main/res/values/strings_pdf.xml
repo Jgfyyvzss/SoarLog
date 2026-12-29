@@ -32,6 +32,8 @@
     <string name="pdf_title">Pilot logbook</string>
     <!-- The pilot's date of birth in the header's pilot line, for example "DOB 2 Jan 1960". -->
     <string name="pdf_pilot_dob">DOB %1$s</string>
+    <!-- Ahead of the notes in the Remarks column -->
+    <string name="pdf_p2">P2: %1$s</string>
     <string name="pdf_col_registration">Reg.</string>
     <string name="pdf_col_glider_type">Type</string>
     <string name="pdf_col_place">Place</string>

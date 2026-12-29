@@ -14,6 +14,8 @@
     <string name="flight_launch_type">Launch type</string>
     <string name="flight_release_height">Release height</string>
     <string name="flight_pic">Pilot in command</string>
+    <!-- The person flying with the owner in command: a student, coachee or the other pilot -->
+    <string name="flight_p2">P2</string>
     <string name="flight_launch">Launch</string>
     <string name="flight_landing">Landing</string>
     <string name="flight_duration">Duration</string>
@@ -65,6 +67,8 @@
     <string name="filter_choose_field">Choose a field</string>
     <string name="filter_remove_row">Remove this filter</string>
     <string name="filter_field_glider_type">Glider type</string>
+    <!-- Matches the pilot in command or the P2 -->
+    <string name="filter_field_pilot">Pilot</string>
     <string name="filter_field_launch_time">Launch time</string>
     <string name="filter_field_landing_time">Landing time</string>
     <string name="filter_at_least">At least</string>

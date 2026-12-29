@@ -85,6 +85,42 @@ class FlightRulesTest {
         assertEquals("Pat Pilot", valid(complete.copy(picName = " Pat Pilot ")).flight.picName)
     }
 
+    @Test fun theOwnerIsNotTheOtherPilotInCommand() {
+        val pat = noClubs.copy(profileName = "Pat Pilot")
+        listOf(Role.STUDENT, Role.MUTUAL).forEach { role ->
+            assertTrue(role.name, FlightField.PIC_NAME in errors(complete.copy(role = role, picName = "pat  pilot"), pat))
+            assertEquals("Sam", valid(complete.copy(role = role, picName = "Sam"), pat).flight.picName)
+        }
+        assertEquals(
+            "On a Mutual-P2 flight, enter the other pilot as pilot in command, not yourself",
+            errors(complete.copy(role = Role.MUTUAL), pat)[FlightField.PIC_NAME],
+        )
+        assertEquals("nothing to compare without a profile name", "Pat Pilot", valid(complete.copy(role = Role.STUDENT)).flight.picName)
+    }
+
+    @Test fun aBlankOrOwnP2WarnsButSaves() {
+        val pat = noClubs.copy(profileName = "Pat Pilot")
+        listOf(Role.INSTRUCTOR, Role.COACH, Role.MUTUAL_PIC).forEach { role ->
+            val named = valid(complete.copy(role = role, p2Name = " Sam "), pat)
+            assertEquals("Sam", named.flight.p2Name)
+            assertTrue(named.warnings.isEmpty())
+            val blank = valid(complete.copy(role = role, p2Name = " "), pat)
+            assertNull(blank.flight.p2Name)
+            assertEquals(listOf("P2 is blank"), blank.warnings.map { it.english() })
+            val own = valid(complete.copy(role = role, p2Name = "PAT PILOT"), pat)
+            assertEquals("PAT PILOT", own.flight.p2Name)
+            assertEquals(listOf("P2 is your own name"), own.warnings.map { it.english() })
+        }
+    }
+
+    @Test fun otherRolesStoreNoP2() {
+        listOf(Role.PIC, Role.STUDENT, Role.MUTUAL).forEach { role ->
+            val v = valid(complete.copy(role = role, p2Name = "Sam"))
+            assertNull(role.name, v.flight.p2Name)
+            assertTrue(v.warnings.isEmpty())
+        }
+    }
+
     @Test fun timesAreOptionalButChecked() {
         assertNull(valid(complete).flight.launchTime)
         assertTrue(FlightField.LAUNCH_TIME in errors(complete.copy(launchTimeText = "25:00")))

@@ -49,7 +49,7 @@ fun TotalsScreen(onOpenEndorsement: (String) -> Unit, onNewEndorsement: () -> Un
             TotalsRow(stringResource(R.string.totals_role), stringResource(R.string.common_hours), stringResource(R.string.common_flights), header = true)
             HorizontalDivider()
             Role.entries.forEach { role ->
-                val label = role.label() + if (role == Role.PIC && t.picIncludesInstruction) " *" else ""
+                val label = role.label() + if (role == Role.PIC) " *" else ""
                 TotalsRow(label, t.rows.getValue(role), settings.hoursDisplay)
             }
             HorizontalDivider()
@@ -65,7 +65,7 @@ fun TotalsScreen(onOpenEndorsement: (String) -> Unit, onNewEndorsement: () -> Un
 private fun Notes(t: TotalsTable) {
     val style = MaterialTheme.typography.bodySmall
     if (!t.includesOpeningBalances) Text(stringResource(R.string.totals_filtered), style = style)
-    if (t.picIncludesInstruction) Text(stringResource(R.string.totals_pic_includes), style = style)
+    Text(stringResource(if (t.picIncludesInstruction) R.string.totals_pic_includes else R.string.totals_pic_includes_mutual), style = style)
 }
 
 @Composable

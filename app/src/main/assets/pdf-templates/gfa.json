@@ -18,8 +18,8 @@
     { "field": "glider", "width": 1.8, "title": ["Glider", "Type/Rego"] },
     { "field": "place", "width": 1.4, "title": ["Place"] },
     { "field": "launch_type", "width": 1.0, "title": ["Launch", "Type"] },
-    { "field": "time", "width": 1.4, "title": ["Dual/Inst."], "roles": ["STUDENT"], "instruction": "when_not_pic", "split_hm": true },
-    { "field": "time", "width": 1.4, "title": ["In Com."], "roles": ["PIC", "MUTUAL"], "instruction": "when_pic", "split_hm": true },
+    { "field": "time", "width": 1.4, "title": ["Dual/Inst."], "roles": ["STUDENT", "MUTUAL"], "instruction": "when_not_pic", "split_hm": true },
+    { "field": "time", "width": 1.4, "title": ["In Com."], "roles": ["PIC", "MUTUAL_PIC"], "instruction": "when_pic", "split_hm": true },
     { "field": "gap", "width": 1.1 },
     { "field": "notes", "width": 6.8, "title": ["Remarks", "Exercise / Task / Turnpoints / Landing point / Km"] },
     { "field": "witness", "width": 2.2, "title": ["Trainers", "Signature"] }

@@ -95,6 +95,7 @@ class BackupCodecTest {
 
     @Test fun aVersion4FileUpgradesWithNoReleaseHeights() {
         // A version 4 file as an app before 2026-12-04 wrote it: no release heights and no Record release height setting.
+        // It carries every balance, so that only the release height differs; the MUTUAL_PIC one has its own test.
         val v4 = BackupCodec.encode(BackupTestData.file()).replace(current, "\"format_version\": 4")
             .replace("\"release_height\": null,", "").replace("\"record_release_height\": false,", "")
         assertTrue(!v4.contains("release_height"))
@@ -103,6 +104,35 @@ class BackupCodecTest {
         assertTrue(file.flights.isNotEmpty() && file.flights.all { it.releaseHeight == null })
         assertTrue(!file.settings.recordReleaseHeight)
         assertEquals("its upgraded export matches a current one", BackupCodec.encode(BackupTestData.file()), BackupCodec.encode(file))
+    }
+
+    @Test fun aVersion5FileUpgradesWithNoP2AndAMutualPicBalance() {
+        val base = BackupTestData.file()
+        val old = base.copy(openingBalances = base.openingBalances.filter { it.role != "MUTUAL_PIC" })
+        val v5 = BackupCodec.encode(old).replace(current, "\"format_version\": 5").replace(Regex("""\s*"p2_name": null,"""), "")
+        assertTrue(!v5.contains("p2_name") && !v5.contains("MUTUAL_PIC"))
+        val file = ok(v5)
+        assertEquals(BACKUP_FORMAT_VERSION, file.formatVersion)
+        assertTrue(file.flights.isNotEmpty() && file.flights.all { it.p2Name == null })
+        val added = file.openingBalances.single { it.role == "MUTUAL_PIC" }
+        assertEquals(BackupOpeningBalance("MUTUAL_PIC", updatedAt = "1970-01-01T00:00:00Z"), added)
+        assertEquals(old.openingBalances.toSet(), (file.openingBalances - added).toSet())
+        assertTrue(BackupValidation.validate(file).isEmpty())
+
+        // Merging it never replaces a balance the pilot has entered since.
+        val mine = base.copy(openingBalances = base.openingBalances.map { if (it.role == "MUTUAL_PIC") it.copy(minutes = 600, flights = 9) else it })
+        val merged = BackupMerge.merge(mine, file).merged.openingBalances.single { it.role == "MUTUAL_PIC" }
+        assertEquals(600 to 9, merged.minutes to merged.flights)
+    }
+
+    @Test fun theP2NameRoundTrips() {
+        val base = BackupTestData.file()
+        val named = base.copy(flights = base.flights.map { if (it.id == "f1") it.copy(role = "MUTUAL_PIC", p2Name = "Sam") else it })
+        val text = BackupCodec.encode(named)
+        assertTrue(text.contains("\"p2_name\": \"Sam\"") && text.contains("\"p2_name\": null"))
+        assertEquals(text, BackupCodec.encode(ok(text)))
+        assertEquals("Sam", ok(text).flights.single { it.id == "f1" }.p2Name)
+        assertTrue(BackupValidation.validate(named).isEmpty())
     }
 
     @Test fun aReleaseHeightOutOfRangeRefusesTheFile() {

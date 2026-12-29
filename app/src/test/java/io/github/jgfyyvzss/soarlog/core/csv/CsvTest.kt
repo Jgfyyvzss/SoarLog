@@ -65,9 +65,8 @@ class CsvTest {
         assertEquals(
             listOf(
                 "Row 2, date: found 18/10/26, expected YYYY-MM-DD",
-                "Row 3, log_no: found 2, expected a log number not already in the logbook",
                 "Row 3, duration: found 0, expected between 1 minute and 24:00",
-                "Row 3, role: found DUAL, expected PIC, STUDENT, INSTRUCTOR, COACH or MUTUAL",
+                "Row 3, role: found DUAL, expected PIC, STUDENT, INSTRUCTOR, COACH, MUTUAL_PIC or MUTUAL",
                 "Row 3, launch_type: found Bungee, expected one of Aero, Winch",
                 "Row 4, log_no: found 3, expected a log number not used earlier in the file (row 2)",
                 "Row 4, pic: found blank, expected the name of the pilot in command on a STUDENT row",
@@ -140,7 +139,7 @@ class CsvTest {
     @Test fun exportReimportsCleanly() {
         val text = FlightCsv.export(
             listOf(
-                FlightCsv.ExportRow(5, "2026-10-17", "FQM", "YMBT", "MBGC", "Winch", "PIC", "Pat", 271, "13:05", "17:36", null, "Paddock, near hill", 2500, "a \"quote\""),
+                FlightCsv.ExportRow(5, "2026-10-17", "FQM", "YMBT", "MBGC", "Winch", "PIC", "Pat", null, 271, "13:05", "17:36", null, "Paddock, near hill", 2500, "a \"quote\""),
             ),
         )
         val imp = FlightCsv.parse(text, known)
@@ -154,9 +153,56 @@ class CsvTest {
         assertTrue(text.startsWith(Csv.BOM + FlightCsv.exportColumns.joinToString(",")))
     }
 
+    private val pat = known.copy(profileName = "Pat Pilot")
+
+    @Test fun p2IsReadOnlyForTheRolesThatHaveOne() {
+        val imp = FlightCsv.parse(
+            listOf(
+                "date,glider,duration,airfield,role,pic,p2",
+                "2026-10-17,FQM,60,YMBT,INSTRUCTOR,,Sam Student",
+                "2026-10-17,FQM,60,YMBT,MUTUAL_PIC,,Lee",
+                "2026-10-17,FQM,60,YMBT,COACH,,",
+                "2026-10-17,FQM,60,YMBT,COACH,,PAT  pilot",
+                "2026-10-17,FQM,60,YMBT,MUTUAL,Lee,Pat Pilot",
+                "2026-10-17,FQM,60,YMBT,STUDENT,Pat Pilot,",
+            ).joinToString("\r\n"),
+            pat,
+        )
+        assertEquals(emptyList<String>(), messages(imp))
+        assertEquals(listOf("Sam Student", "Lee", null, "PAT  pilot", null, null), imp.flights.map { it.p2 })
+        assertEquals(
+            listOf(
+                "Rows with your own name as pilot in command on a Student or Mutual-P2 flight: 1",
+                "Rows with no P2 name on an Instructor, Coach or Mutual-PIC flight: 1",
+                "Rows with your own name as P2: 1",
+            ),
+            imp.warnings.map { it.english() },
+        )
+    }
+
+    @Test fun someoneElseAsP2OnARoleWithoutOneIsAnError() {
+        val imp = FlightCsv.parse(
+            "date,glider,duration,airfield,role,pic,p2\r\n2026-10-17,FQM,60,YMBT,PIC,,Sam\r\n2026-10-17,FQM,60,YMBT,STUDENT,Lee,Sam\r\n", pat,
+        )
+        assertEquals(
+            listOf("Row 2, p2: found Sam, expected blank on a PIC row", "Row 3, p2: found Sam, expected blank on a STUDENT row"),
+            messages(imp),
+        )
+    }
+
+    @Test fun p2IsExportedAfterPicAndReimports() {
+        val text = FlightCsv.export(
+            listOf(FlightCsv.ExportRow(5, "2026-10-17", "FQM", "YMBT", null, "Winch", "MUTUAL_PIC", "Pat Pilot", "Sam", 30, null, null, null, null, null, null)),
+        )
+        assertTrue(text.contains("role,pic,p2,duration"))
+        assertTrue(text.contains(",MUTUAL_PIC,Pat Pilot,Sam,"))
+        val f = FlightCsv.parse(text, pat).flights.single()
+        assertEquals(Role.MUTUAL_PIC to "Sam", f.role to f.p2)
+    }
+
     @Test fun witnessColumnsAreExportedButNeverImported() {
         val row = FlightCsv.ExportRow(
-            5, "2026-10-17", "FQM", "YMBT", null, "Winch", "STUDENT", "Lee Instructor", 30, null, null, null, null, null, null,
+            5, "2026-10-17", "FQM", "YMBT", null, "Winch", "STUDENT", "Lee Instructor", null, 30, null, null, null, null, null, null,
             witnessedBy = FlightCsv.witnessedBy("Lee Instructor", "GFA 1"), witnessedOn = "2026-10-18",
         )
         val text = FlightCsv.export(listOf(row), witness = true)

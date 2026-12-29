@@ -50,6 +50,8 @@ class CsvServiceTest {
             landingTimeText = "1736", notes = "Wave, \"strong\""))
         r.saveFlight(null, FlightDraft(logNoText = "341", date = LocalDate.of(2026, 10, 18), durationText = "5", gliderId = g,
             airfieldId = a, clubId = c, launchTypeId = winch, role = Role.STUDENT, picName = "Sam Instructor"))
+        r.saveFlight(null, FlightDraft(logNoText = "342", date = LocalDate.of(2026, 10, 19), durationText = "20", gliderId = g,
+            airfieldId = a, clubId = c, launchTypeId = winch, role = Role.MUTUAL_PIC, picName = "Pat", p2Name = "Lee"))
 
         val out = csv(source)
         val t = csv(target)
@@ -70,6 +72,7 @@ class CsvServiceTest {
         val f = target.csvDao().liveFlights().first()
         assertEquals("CSV", f.source)
         assertEquals("13:05", f.launchTime)
+        assertEquals("Lee", target.csvDao().liveFlights().single { it.logNo == 342 }.p2Name)
     }
 
     @Test fun stubsUseExistingDefaultsAndUndo() = runTest {

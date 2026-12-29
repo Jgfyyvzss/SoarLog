@@ -82,7 +82,7 @@ import java.time.ZoneOffset
 
 /**
  * What the filter rows offer and the chips name, from the live lists. Each list's ids are what the filter stores:
- * record ids, glider type keys ([FlightFilter.typeKey]) or pilot-in-command names.
+ * record ids, glider type keys ([FlightFilter.typeKey]) or pilot names, as pilot in command or P2.
  */
 class FilterOptions(
     val gliders: List<PickerOption> = emptyList(),
@@ -92,7 +92,7 @@ class FilterOptions(
     val airfields: List<PickerOption> = emptyList(),
     val clubs: List<PickerOption> = emptyList(),
     val launchTypes: List<PickerOption> = emptyList(),
-    val pics: List<PickerOption> = emptyList(),
+    val pilots: List<PickerOption> = emptyList(),
 )
 
 /** The filter options, kept up to date with the logbook. */
@@ -103,9 +103,9 @@ fun rememberFilterOptions(): FilterOptions {
     val airfields by remember { repo.observeAirfields() }.collectAsStateWithLifecycle(emptyList())
     val clubs by remember { repo.observeClubs() }.collectAsStateWithLifecycle(emptyList())
     val launchTypes by remember { repo.observeLaunchTypes() }.collectAsStateWithLifecycle(emptyList())
-    val pics by remember { repo.observePicNames() }.collectAsStateWithLifecycle(emptyList())
+    val pilots by remember { repo.observePilotNames() }.collectAsStateWithLifecycle(emptyList())
     val launchTypeOptions = launchTypes.map { PickerOption(it.id, launchTypeName(it.id, it.name)) }
-    return remember(gliders, airfields, clubs, launchTypeOptions, pics) {
+    return remember(gliders, airfields, clubs, launchTypeOptions, pilots) {
         FilterOptions(
             gliders = gliders.map { PickerOption(it.id, it.pickerLabel()) },
             gliderShort = gliders.associate { it.id to it.registration },
@@ -115,7 +115,7 @@ fun rememberFilterOptions(): FilterOptions {
             airfields = airfields.map { PickerOption(it.id, it.name) },
             clubs = clubs.map { PickerOption(it.id, it.name) },
             launchTypes = launchTypeOptions,
-            pics = pics.map { PickerOption(it, it) },
+            pilots = pilots.map { PickerOption(it.name, it.name) },
         )
     }
 }
@@ -179,7 +179,7 @@ private fun valueText(field: FilterField, f: FlightFilter, o: FilterOptions): St
         FilterField.CLUB -> names(o.clubs, f.clubIds)
         FilterField.LAUNCH_TYPE -> names(o.launchTypes, f.launchTypeIds)
         FilterField.ROLE -> Role.entries.filter { it in f.roles }.map { it.label() }.joinToString(", ")
-        FilterField.PIC -> f.picNames.sorted().joinToString(", ")
+        FilterField.PILOT -> f.pilotNames.sorted().joinToString(", ")
         FilterField.DURATION -> range(f.durationMin?.let(Durations::formatHm), f.durationMax?.let(Durations::formatHm))
         FilterField.RELEASE_HEIGHT -> range(f.releaseMin?.toString(), f.releaseMax?.toString())
         FilterField.LAUNCH_TIME -> range(f.launchFrom?.toString(), f.launchTo?.toString())
@@ -208,7 +208,7 @@ private fun fieldLabel(field: FilterField): String = stringResource(
         FilterField.CLUB -> R.string.flight_club
         FilterField.LAUNCH_TYPE -> R.string.flight_launch_type
         FilterField.ROLE -> R.string.totals_role
-        FilterField.PIC -> R.string.flight_pic
+        FilterField.PILOT -> R.string.filter_field_pilot
         FilterField.DURATION -> R.string.flight_duration
         FilterField.RELEASE_HEIGHT -> R.string.flight_release_height
         FilterField.LAUNCH_TIME -> R.string.filter_field_launch_time
@@ -434,7 +434,7 @@ private fun RowInput(
         FilterField.AIRFIELD -> MultiPickerField(fieldLabel(field), draft.airfieldIds, options.airfields) { onDraft(draft.copy(airfieldIds = it)) }
         FilterField.CLUB -> MultiPickerField(fieldLabel(field), draft.clubIds, options.clubs) { onDraft(draft.copy(clubIds = it)) }
         FilterField.LAUNCH_TYPE -> MultiPickerField(fieldLabel(field), draft.launchTypeIds, options.launchTypes) { onDraft(draft.copy(launchTypeIds = it)) }
-        FilterField.PIC -> MultiPickerField(fieldLabel(field), draft.picNames, options.pics) { onDraft(draft.copy(picNames = it)) }
+        FilterField.PILOT -> MultiPickerField(fieldLabel(field), draft.pilotNames, options.pilots) { onDraft(draft.copy(pilotNames = it)) }
         FilterField.LANDING_AIRFIELD -> MultiPickerField(fieldLabel(field), draft.landingAirfieldIds, options.airfields) { onDraft(draft.copy(landingAirfieldIds = it)) }
         FilterField.ROLE -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Any clears the choice; each role chip adds or removes that role.

@@ -312,6 +312,7 @@ private fun pdfTexts(s: Settings, filterSummary: String?): PdfTexts {
         launchType = { id, stored -> seededLaunchName(id, stored, launchNames) },
         date = { d -> d.shortText() },
         witness = { name, number -> if (number.isNullOrBlank()) name else r.getString(R.string.witness_pick, name, number) },
+        p2 = { name -> r.getString(R.string.pdf_p2, name) },
         endorsementsTitle = stringResource(R.string.endorsements_title),
         witnessedBy = { who -> r.getString(R.string.witness_card_by, who) },
     )

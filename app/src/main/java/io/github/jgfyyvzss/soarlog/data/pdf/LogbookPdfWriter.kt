@@ -50,6 +50,8 @@ class PdfTexts(
     val date: (LocalDate) -> String,
     /** The witness's name and, when given, number, as the Witness column prints them. */
     val witness: (name: String, identifier: String?) -> String,
+    /** The P2 as printed ahead of the notes, such as "P2: Sam Student". */
+    val p2: (String) -> String,
     /** The heading of the endorsement pages. */
     val endorsementsTitle: String,
     /** "Witnessed by" and the witness, as [witness] writes them. */
@@ -346,7 +348,7 @@ class LogbookPdfWriter(private val context: Context) {
         Field.LAUNCH_TIME -> f.launchTime.orEmpty()
         Field.LANDING_TIME -> f.landingTime.orEmpty()
         Field.LANDING_PLACE -> f.landingPlace.orEmpty()
-        Field.NOTES -> f.notes?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
+        Field.NOTES -> layout.notesText(f, texts.p2)
         Field.WITNESS -> f.witnessName?.let { texts.witness(it, f.witnessIdentifier) }.orEmpty()
         Field.BLANK, Field.GAP -> ""
     }

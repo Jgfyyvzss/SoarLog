@@ -14,6 +14,7 @@
     <string name="flight_launch_type">Startart</string>
     <string name="flight_release_height">Ausklinkhöhe</string>
     <string name="flight_pic">Verantwortlicher Pilot</string>
+    <string name="flight_p2">P2</string>
     <string name="flight_launch">Start</string>
     <string name="flight_landing">Landung</string>
     <string name="flight_duration">Dauer</string>
@@ -66,6 +67,7 @@
     <string name="filter_choose_field">Feld wählen</string>
     <string name="filter_remove_row">Diesen Filter entfernen</string>
     <string name="filter_field_glider_type">Flugzeugtyp</string>
+    <string name="filter_field_pilot">Pilot</string>
     <string name="filter_field_launch_time">Startzeit</string>
     <string name="filter_field_landing_time">Landezeit</string>
     <string name="filter_at_least">Mindestens</string>

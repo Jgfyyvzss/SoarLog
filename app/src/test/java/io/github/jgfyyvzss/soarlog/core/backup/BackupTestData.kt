@@ -28,7 +28,7 @@ object BackupTestData {
             flight("f1", 340, T1),
             flight("f0", 340, T1, deletedAt = T2), // a tombstone may share a live log number
         ),
-        openingBalances = listOf("PIC", "STUDENT", "INSTRUCTOR", "COACH", "MUTUAL").map { BackupOpeningBalance(it, updatedAt = T1) },
+        openingBalances = listOf("PIC", "STUDENT", "INSTRUCTOR", "COACH", "MUTUAL_PIC", "MUTUAL").map { BackupOpeningBalance(it, updatedAt = T1) },
         settings = BackupSettings(pilotName = "Pat Pilot", pilotIdentifiers = listOf(BackupIdentifier("ARN", "123456"))),
     )
 

@@ -111,6 +111,48 @@ class MigrationTest {
         }
     }
 
+    /** A version 6 database is a version 5 one with the release height; its MUTUAL_PIC balance, which version 6 did not seed, is removed. */
+    @Test fun migrate6To7AddsP2AndTheMutualPicRole() = runTest {
+        createVersion5()
+        helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_5_6).apply {
+            execSQL("DELETE FROM opening_balance WHERE role = 'MUTUAL_PIC'")
+            execSQL("UPDATE opening_balance SET minutes = 60, flights = 2 WHERE role = 'MUTUAL'")
+            execSQL("UPDATE flight SET role = 'MUTUAL', witness_seal = 'seal' WHERE id = 'f1'")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 7, true, MIGRATION_6_7)
+        db.query("SELECT role, pic_name, witness_seal, updated_at, p2_name FROM flight WHERE id = 'f1'").use {
+            it.moveToFirst()
+            assertEquals("MUTUAL", it.getString(0))
+            assertEquals("Pat", it.getString(1))
+            assertEquals("seal", it.getString(2))
+            assertEquals(1, it.getInt(3))
+            assertTrue("an existing flight has no P2", it.isNull(4))
+        }
+        db.query("SELECT minutes, flights FROM opening_balance WHERE role IN ('MUTUAL', 'MUTUAL_PIC') ORDER BY role").use {
+            it.moveToFirst()
+            assertEquals("the Mutual balance stays", listOf(60, 2), listOf(it.getInt(0), it.getInt(1)))
+            it.moveToNext()
+            assertEquals("the new one is zero", listOf(0, 0), listOf(it.getInt(0), it.getInt(1)))
+        }
+        db.close()
+
+        // Room opens it and recreates the triggers, which now accept the new role and still refuse an unknown one.
+        val room = openWithRoom()
+        try {
+            val w = room.openHelper.writableDatabase
+            w.execSQL("UPDATE flight SET role = 'MUTUAL_PIC', p2_name = 'Sam' WHERE id = 'f1'")
+            assertEquals("Sam", room.flightDao().get("f1")?.p2Name)
+            try {
+                w.execSQL("UPDATE flight SET role = 'DUAL' WHERE id = 'f1'")
+                fail("expected the trigger to reject an unknown role")
+            } catch (e: android.database.sqlite.SQLiteException) {
+            }
+        } finally {
+            room.close()
+        }
+    }
+
     @Test fun migrate1To2KeepsDataAndPassesValidation() {
         createVersion1()
         val db = helper.runMigrationsAndValidate(dbName, 2, true, MIGRATION_1_2)

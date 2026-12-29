@@ -186,9 +186,17 @@ interface FlightDao {
     )
     suspend fun glidersOnDay(date: String): List<GliderEntity>
 
-    /** Every pilot-in-command name on a live flight, for the filter's Pilot in command list. */
-    @Query("SELECT DISTINCT pic_name FROM flight WHERE deleted_at IS NULL AND pic_name != '' ORDER BY pic_name COLLATE NOCASE")
-    fun observePicNames(): Flow<List<String>>
+    /**
+     * Every pilot-in-command and P2 name on a live flight, as written, with the date of its latest flight: for the
+     * filter's Pilot list and the names the flight form offers.
+     */
+    @Query(
+        "SELECT name, MAX(date) AS last_date FROM (" +
+            "SELECT pic_name AS name, date FROM flight WHERE deleted_at IS NULL UNION ALL " +
+            "SELECT p2_name AS name, date FROM flight WHERE deleted_at IS NULL AND p2_name IS NOT NULL" +
+            ") WHERE name != '' GROUP BY name ORDER BY name COLLATE NOCASE",
+    )
+    fun observePilotNames(): Flow<List<PilotNameRow>>
 
     /** The filtered list, built by [FlightQueries.list]. */
     @RawQuery(observedEntities = [FlightEntity::class, GliderEntity::class, AirfieldEntity::class, LaunchTypeEntity::class])
@@ -212,6 +220,9 @@ interface FlightDao {
 
 data class RoleTotalRow(val role: String, val minutes: Int, val flights: Int)
 
+/** A name used on live flights and the date (YYYY-MM-DD) of the latest. */
+data class PilotNameRow(val name: String, @ColumnInfo(name = "last_date") val lastDate: String)
+
 /** A flight with every name the logbook PDF prints. */
 data class PdfFlightRow(
     val id: String,
@@ -225,6 +236,7 @@ data class PdfFlightRow(
     @ColumnInfo(name = "launch_type_name") val launchTypeName: String,
     val role: String,
     @ColumnInfo(name = "pic_name") val picName: String,
+    @ColumnInfo(name = "p2_name") val p2Name: String?,
     @ColumnInfo(name = "duration_minutes") val durationMinutes: Int,
     @ColumnInfo(name = "launch_time") val launchTime: String?,
     @ColumnInfo(name = "landing_time") val landingTime: String?,
@@ -261,7 +273,7 @@ object FlightQueries {
         return SimpleSQLiteQuery(
             """
             SELECT f.id, f.log_no, f.date, g.registration, g.type AS glider_type, a.name AS airfield_name, c.name AS club_name,
-                   f.launch_type_id, lt.name AS launch_type_name, f.role, f.pic_name, f.duration_minutes,
+                   f.launch_type_id, lt.name AS launch_type_name, f.role, f.pic_name, f.p2_name, f.duration_minutes,
                    f.launch_time, f.landing_time, la.name AS landing_airfield_name, f.landing_place, f.release_height, f.notes
             FROM flight f
             JOIN glider g ON g.id = f.glider_id

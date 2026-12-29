@@ -88,4 +88,18 @@ val MIGRATION_5_6 = logbookMigration(5, 6) { db ->
     SchemaSql.dropTriggers(db::execSQL)
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+/**
+ * Version 7 adds the flight's P2 name and the role MUTUAL_PIC (2026-12-29). The role needs its opening balance row,
+ * since balances are only ever updated, and the flight triggers list the roles, so they are dropped for the open
+ * callback to recreate. No existing flight changes: every MUTUAL flight stays as it is, and so does its witness seal.
+ */
+val MIGRATION_6_7 = logbookMigration(6, 7) { db ->
+    db.execSQL("ALTER TABLE flight ADD COLUMN p2_name TEXT")
+    db.execSQL(
+        "INSERT OR IGNORE INTO opening_balance (role, as_of_date, minutes, flights, updated_at) " +
+            "VALUES ('MUTUAL_PIC', NULL, 0, 0, 0)",
+    )
+    SchemaSql.dropTriggers(db::execSQL)
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)

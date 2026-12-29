@@ -33,7 +33,8 @@
     <string name="role_student">Flugschüler</string>
     <string name="role_instructor">Fluglehrer</string>
     <string name="role_coach">Coach</string>
-    <string name="role_mutual">Gegenseitig</string>
+    <string name="role_mutual_pic">Gegenseitig-PIC</string>
+    <string name="role_mutual">Gegenseitig-P2</string>
     <string name="role_dual">Doppelsteuer</string>
 
     <!-- The seeded launch types, shown in the pilot's language until renamed. -->

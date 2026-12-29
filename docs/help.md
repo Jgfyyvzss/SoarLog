@@ -21,7 +21,7 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 ## Flights
 - Newest first, grouped by day; tap a flight to edit it; **+** for a new flight.
 - **Filter:** one row per field; **Add filter** for another, **✕** to remove one. Rows all apply together; the choices inside a row are alternatives.
-  - **Fields:** Date (from–to), Glider, Glider type, Airfield, Club, Launch type, Role, Pilot in command, Duration (at least–at most), Release height (at least–at most, Release height setting), Launch time and Landing time (Times setting), Landing airfield and Landing place (Place setting), Notes (contains), Witness (Witness setting).
+  - **Fields:** Date (from–to), Glider, Glider type, Airfield, Club, Launch type, Role, Pilot (as pilot in command or P2), Duration (at least–at most), Release height (at least–at most, Release height setting), Launch time and Landing time (Times setting), Landing airfield and Landing place (Place setting), Notes (contains), Witness (Witness setting).
   - Leave either end of a range blank for no limit. Turning a setting off drops its fields from the filter.
 - **Chips:** show the active filter; tap one to remove it. The same filter applies to Totals and the PDF.
 - **Day header buttons:** Aircraft logbook (calculator for that day), Witness (Witness setting).
@@ -31,8 +31,11 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 - **Log no.:** next free number pre-filled; duplicates are refused.
 - **Date, Glider, Airfield, Club, Launch type:** dropdowns; **+ New glider / + New airfield** add one on the spot.
 - **Defaults:** a new hand-entered flight starts with the default glider and default airfield; the airfield fills its club and launch type.
-- **Role:** PIC, or Dual with Student, Instructor, Coach or Mutual.
-- **Pilot in command:** your profile name for PIC, Instructor and Coach; another name for Student and Mutual.
+- **Role:** PIC, or Dual with Student, Instructor, Coach, Mutual-PIC (you command) or Mutual-P2 (the other pilot commands). Flights logged as Mutual before the split are Mutual-P2; change the ones you commanded.
+- **Pilot in command:** your profile name, not editable, for PIC, Instructor, Coach and Mutual-PIC; another name for Student and Mutual-P2. Without a profile name you type it on each flight.
+- **P2:** who flew with you on an Instructor, Coach or Mutual-PIC flight. Leaving it blank gives a warning but still saves.
+- **Picking a name:** type, or tap to pick a name used before. Names from the past 90 days come first, then all the others.
+- **Changing the role** between you and the other pilot commanding clears the picked name.
 - **Duration:** digits, last two are minutes (324 = 3:24), or H:MM.
 - **Launch and landing times:** with the Times setting; fill the duration.
 - **Release height:** with the Release height setting; a whole number up to 5 digits (for example 2000), in the one unit and reference (AGL or AMSL) you always use. Blank for IGC and OGN imports.
@@ -83,7 +86,8 @@ A personal glider logbook. Everything stays on the phone; backups go to a folder
 - **Consent tick**, then **Save sign-off**.
 
 ## Totals
-- Rows: PIC, Student, Instructor, Coach, Mutual, Combined; columns: hours and flights.
+- Rows: PIC, Student, Instructor, Coach, Mutual-PIC, Mutual-P2, Combined; columns: hours and flights.
+- Mutual-PIC flights always count in the PIC row as well as their own. Combined counts each flight once.
 - No filter: opening balances included. Filter active: only matching flights.
 - Your own time as a pilot, not aircraft time.
 

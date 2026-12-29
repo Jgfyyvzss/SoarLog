@@ -17,7 +17,8 @@ data class FlightFilter(
     val dateFrom: LocalDate? = null,
     val dateTo: LocalDate? = null,
     val roles: Set<Role> = emptySet(),
-    val picNames: Set<String> = emptySet(),
+    /** Names matched as either the pilot in command or the P2 (both since 2026-12-29). */
+    val pilotNames: Set<String> = emptySet(),
     val durationMin: Int? = null,
     val durationMax: Int? = null,
     /** At least and at most, in the pilot's own unit; only offered when the Record release height Setting is on. */
@@ -67,7 +68,7 @@ enum class WitnessChoice { ANY, WITNESSED, NOT_WITNESSED, CHANGED }
 
 /** The filter sheet's rows, in the order the Add filter list offers them. Each appears at most once. */
 enum class FilterField {
-    DATE, GLIDER, GLIDER_TYPE, AIRFIELD, CLUB, LAUNCH_TYPE, ROLE, PIC, DURATION, RELEASE_HEIGHT,
+    DATE, GLIDER, GLIDER_TYPE, AIRFIELD, CLUB, LAUNCH_TYPE, ROLE, PILOT, DURATION, RELEASE_HEIGHT,
     LAUNCH_TIME, LANDING_TIME, LANDING_AIRFIELD, LANDING_PLACE, NOTES, WITNESS;
 
     /**
@@ -100,7 +101,7 @@ fun FlightFilter.without(field: FilterField): FlightFilter = when (field) {
     FilterField.CLUB -> copy(clubIds = emptySet())
     FilterField.LAUNCH_TYPE -> copy(launchTypeIds = emptySet())
     FilterField.ROLE -> copy(roles = emptySet())
-    FilterField.PIC -> copy(picNames = emptySet())
+    FilterField.PILOT -> copy(pilotNames = emptySet())
     FilterField.DURATION -> copy(durationMin = null, durationMax = null)
     FilterField.RELEASE_HEIGHT -> copy(releaseMin = null, releaseMax = null)
     FilterField.LAUNCH_TIME -> copy(launchFrom = null, launchTo = null)
@@ -157,7 +158,11 @@ object FilterSql {
         filter.dateFrom?.let { add("f.date >= ?", it.toString()) }
         filter.dateTo?.let { add("f.date <= ?", it.toString()) }
         anyOf("f.role", filter.roles.map { it.name })
-        anyOf("f.pic_name", filter.picNames)
+        if (filter.pilotNames.isNotEmpty()) {
+            val names = filter.pilotNames.sorted()
+            val marks = names.joinToString(",") { "?" }
+            add("(f.pic_name IN ($marks) OR f.p2_name IN ($marks))", *(names + names).toTypedArray())
+        }
         filter.durationMin?.let { add("f.duration_minutes >= ?", it) }
         filter.durationMax?.let { add("f.duration_minutes <= ?", it) }
         // Like a time range, a release height range leaves out flights without a release height.

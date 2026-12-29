@@ -16,6 +16,8 @@ data class FlightDraft(
     val launchTypeId: String? = null,
     val role: Role = Role.PIC,
     val picName: String = "",
+    /** The person flying with the owner in command; blank for a role without one. */
+    val p2Name: String = "",
     val launchTimeText: String = "",
     val landingTimeText: String = "",
     val landingChoice: LandingChoice = LandingChoice.SAME_AS_DEPARTURE,
@@ -37,6 +39,8 @@ data class FlightContext(
     val airfieldClubCount: Int,
     /** Another live flight holding the same log number, as a [MsgKey.FLIGHT_ON] message, or null if it is free. */
     val logNoHeldBy: Msg?,
+    /** The logbook owner's name from the pilot profile; blank when not entered, and then no name is compared with it. */
+    val profileName: String = "",
 )
 
 /** A draft that passed validation, in stored form. */
@@ -50,6 +54,8 @@ data class ValidFlight(
     val launchTypeId: String,
     val role: Role,
     val picName: String,
+    /** Null for a role without a P2, or when left blank. */
+    val p2Name: String?,
     val launchTime: ClockTime?,
     val landingTime: ClockTime?,
     val landingAirfieldId: String?,
@@ -106,6 +112,15 @@ object FlightRules {
         if (pic.isEmpty()) {
             errors[FlightField.PIC_NAME] =
                 msg(if (draft.role.picIsSomeoneElse) MsgKey.PIC_OTHER_REQUIRED else MsgKey.PIC_REQUIRED)
+        } else if (draft.role.picIsSomeoneElse && PicName.isOwner(pic, context.profileName)) {
+            errors[FlightField.PIC_NAME] = msg(MsgKey.PIC_IS_OWNER, draft.role)
+        }
+
+        // A P2 is asked for but never required, so neither a blank nor the owner's own name stops the flight.
+        val p2 = draft.p2Name.trim().takeIf { draft.role.hasP2 && it.isNotEmpty() }
+        if (draft.role.hasP2) {
+            if (p2 == null) warnings += msg(MsgKey.P2_BLANK)
+            else if (PicName.isOwner(p2, context.profileName)) warnings += msg(MsgKey.P2_IS_OWNER)
         }
 
         val launch = parseOptionalTime(draft.launchTimeText, FlightField.LAUNCH_TIME, errors)
@@ -151,6 +166,7 @@ object FlightRules {
                 launchTypeId = draft.launchTypeId!!,
                 role = draft.role,
                 picName = pic,
+                p2Name = p2,
                 launchTime = launch,
                 landingTime = landing,
                 landingAirfieldId = landingAirfieldId,
