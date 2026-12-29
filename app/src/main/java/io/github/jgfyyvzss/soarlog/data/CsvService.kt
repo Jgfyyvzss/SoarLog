@@ -53,6 +53,8 @@ class CsvService(
     private val now: () -> Long = System::currentTimeMillis,
     /** WeGlide's name for an aircraft ID, written to the gliders export for readability. */
     private val aircraftName: suspend (Long) -> String? = { null },
+    /** The logbook owner's name from the pilot profile, or blank, for the warnings about pic and p2. */
+    private val profileName: suspend () -> String = { "" },
 ) {
     private val dao = db.csvDao()
 
@@ -70,7 +72,7 @@ class CsvService(
                 FlightCsv.ExportRow(
                     logNo = f.logNo, date = f.date, glider = gliders[f.gliderId]?.registration ?: "",
                     airfield = airfields[f.airfieldId]?.name ?: "", club = f.clubId?.let { clubs[it]?.name },
-                    launchType = types[f.launchTypeId]?.name ?: "", role = f.role, pic = f.picName,
+                    launchType = types[f.launchTypeId]?.name ?: "", role = f.role, pic = f.picName, p2 = f.p2Name,
                     durationMinutes = f.durationMinutes, launchTime = f.launchTime, landingTime = f.landingTime,
                     landingAirfield = f.landingAirfieldId?.let { airfields[it]?.name }, landingPlace = f.landingPlace,
                     releaseHeight = f.releaseHeight, notes = f.notes,
@@ -119,6 +121,7 @@ class CsvService(
             launchTypes = types.associate { it.nameKey to it.id },
             launchTypeNames = types.filter { !it.archived }.map { it.name },
             liveLogNumbers = dao.liveLogNumbers().toSet(),
+            profileName = profileName(),
         )
     }
 
@@ -225,6 +228,7 @@ class CsvService(
                     launchTypeId = f.launchTypeId ?: choices.defaultLaunchTypeId!!,
                     role = f.role.name,
                     picName = f.pic ?: choices.profileName.trim(),
+                    p2Name = f.p2,
                     launchTime = f.launchTime?.toString(),
                     landingTime = f.landingTime?.toString(),
                     landingAirfieldId = f.landingAirfield?.let { airfieldIds.getValue(Keys.nameKey(it)) },
@@ -272,6 +276,8 @@ class CsvService(
             launchTypeId = if (has("launch_type")) f.launchTypeId ?: choices.defaultLaunchTypeId!! else e.launchTypeId,
             role = f.role.name,
             picName = if (has("pic")) f.pic ?: choices.profileName.trim() else e.picName,
+            // A P2 kept from the flight goes when its new role has none.
+            p2Name = if (has("p2")) f.p2 else e.p2Name.takeIf { f.role.hasP2 },
             launchTime = if (has("launch_time")) f.launchTime?.toString() else e.launchTime,
             landingTime = if (has("landing_time")) f.landingTime?.toString() else e.landingTime,
             landingAirfieldId = landingAirfieldId,

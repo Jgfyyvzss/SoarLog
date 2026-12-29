@@ -45,8 +45,8 @@ This is the built-in GAus-style template, which copies the layout of a GAus glid
     { "field": "glider", "width": 1.8, "title": ["Glider", "Type/Rego"] },
     { "field": "place", "width": 1.4, "title": ["Place"] },
     { "field": "launch_type", "width": 1.0, "title": ["Launch", "Type"] },
-    { "field": "time", "width": 1.4, "title": ["Dual/Inst."], "roles": ["STUDENT"], "instruction": "when_not_pic", "split_hm": true },
-    { "field": "time", "width": 1.4, "title": ["In Com."], "roles": ["PIC", "MUTUAL"], "instruction": "when_pic", "split_hm": true },
+    { "field": "time", "width": 1.4, "title": ["Dual/Inst."], "roles": ["STUDENT", "MUTUAL"], "instruction": "when_not_pic", "split_hm": true },
+    { "field": "time", "width": 1.4, "title": ["In Com."], "roles": ["PIC", "MUTUAL_PIC"], "instruction": "when_pic", "split_hm": true },
     { "field": "gap", "width": 1.1 },
     { "field": "notes", "width": 6.8, "title": ["Remarks", "Exercise / Task / Turnpoints / Landing point / Km"] },
     { "field": "witness", "width": 2.2, "title": ["Trainers", "Signature"] }
@@ -143,14 +143,14 @@ Leave a key out to use the app's words, which follow the phone's language. A lab
 | `place` | The airfield, then the club when there is one, such as `YMBT MBGC` | |
 | `club` | The club, or nothing | |
 | `launch_type` | The launch type | Seeded types (Aero, Winch, Self, Auto) appear in the pilot's language until renamed. |
-| `role` | PIC, Student, Instructor, Coach or Mutual | In the pilot's language. |
+| `role` | PIC, Student, Instructor, Coach, Mutual-PIC or Mutual-P2 | In the pilot's language. |
 | `pic` | The pilot in command's name | |
 | `duration` | Every flight's duration | Totalled. |
 | `time` | The duration only for the roles in `roles` | Totalled. See [Time columns](#time-columns). |
 | `launch_time` | Launch time, HH:MM | The column is left out entirely unless the app's **Record launch and landing times** setting is on. |
 | `landing_time` | Landing time, HH:MM | As for `launch_time`. |
 | `landing_place` | The landing airfield or place, or nothing when the flight ended where it began | Left out entirely unless **Record landing place** is on. |
-| `notes` | The flight's notes, on one line | Line breaks become spaces. |
+| `notes` | The flight's notes, on one line | Line breaks become spaces. A flight with a P2 prints "P2: name" ahead of the notes. |
 | `witness` | The witness's name and number | Only for a flight whose witness seal still matches, while **Witness sign-off** is on; otherwise empty, so it doubles as a hand-signature column. |
 | `blank` | Nothing | A ruled, empty column, such as for a signature. |
 | `gap` | Nothing, with no lines | Unruled space, such as the fold between the two pages of a spread. It has no heading. The grid is drawn as one box per run of columns between gaps. |
@@ -163,7 +163,8 @@ When the app leaves a `launch_time`, `landing_time` or `landing_place` column ou
 
 A paper logbook usually splits time into columns by kind, such as dual and in command. A `time` column takes the duration of flights in the roles it lists:
 
-- **`roles`:** any of `PIC`, `STUDENT`, `INSTRUCTOR`, `COACH` and `MUTUAL`, in capitals. At least one is required.
+- **`roles`:** any of `PIC`, `STUDENT`, `INSTRUCTOR`, `COACH`, `MUTUAL_PIC` and `MUTUAL`, in capitals. At least one is required. `MUTUAL` is Mutual-P2, where the other pilot commands.
+- **Templates made before 2026-12-29:** `MUTUAL` then covered all mutual flying. A template that lists `MUTUAL` but not `MUTUAL_PIC` prints no Mutual-PIC time, so add `MUTUAL_PIC` to the column it belongs in. The app does not change templates itself.
 - **`instruction`:** decides whether Instructor and Coach flights also go here, following the app's setting that counts instruction as PIC time:
 
 | `instruction` | Instructor and Coach time goes here |
@@ -176,8 +177,8 @@ A paper logbook usually splits time into columns by kind, such as dual and in co
 GFA-style uses this pair, so instruction lands in exactly one column whichever way the setting is:
 
 ```json
-{ "field": "time", "title": ["Dual/Inst."], "roles": ["STUDENT"], "instruction": "when_not_pic" },
-{ "field": "time", "title": ["In Com."], "roles": ["PIC", "MUTUAL"], "instruction": "when_pic" }
+{ "field": "time", "title": ["Dual/Inst."], "roles": ["STUDENT", "MUTUAL"], "instruction": "when_not_pic" },
+{ "field": "time", "title": ["In Com."], "roles": ["PIC", "MUTUAL_PIC"], "instruction": "when_pic" }
 ```
 
 A flight counts in every time column that takes its role, as on the app's Totals screen. Columns that share a role therefore count that flight twice, which suits a "total time" column beside per-role columns:

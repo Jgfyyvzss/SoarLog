@@ -13,5 +13,6 @@
     <string name="totals_role">Rolle</string>
     <string name="totals_combined">Gesamt</string>
     <string name="totals_filtered">Filter aktiv: Es zählen nur passende Flüge, Anfangsbestände bleiben unberücksichtigt.</string>
-    <string name="totals_pic_includes">* PIC umfasst auch Flüge als Fluglehrer und Coach.</string>
+    <string name="totals_pic_includes">* PIC umfasst auch Flüge als Fluglehrer, Coach und Gegenseitig-PIC.</string>
+    <string name="totals_pic_includes_mutual">* PIC umfasst auch Flüge als Gegenseitig-PIC.</string>
 </resources>

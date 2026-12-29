@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +20,11 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +52,7 @@ import io.github.jgfyyvzss.soarlog.core.Durations
 import io.github.jgfyyvzss.soarlog.core.FlightField
 import io.github.jgfyyvzss.soarlog.core.LandingChoice
 import io.github.jgfyyvzss.soarlog.core.Msg
+import io.github.jgfyyvzss.soarlog.core.PilotNameChoices
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.igc.IgcFix
 import io.github.jgfyyvzss.soarlog.ui.ColonTransformation
@@ -99,6 +105,7 @@ fun FlightEditScreen(
     val gliders by vm.gliders.collectAsStateWithLifecycle()
     val airfields by vm.airfields.collectAsStateWithLifecycle()
     val launchTypes by vm.launchTypes.collectAsStateWithLifecycle()
+    val names by vm.pilotNames.collectAsStateWithLifecycle()
     val d = vm.draft
     val e = vm.errors
     var pickDate by rememberSaveable { mutableStateOf(false) }
@@ -198,12 +205,15 @@ fun FlightEditScreen(
                 }
             }
         }
-        OutlinedTextField(
-            d.picName, vm::setPicName, label = { Text(stringResource(R.string.flight_pic)) }, singleLine = true,
-            isError = FlightField.PIC_NAME in e, supportingText = e[FlightField.PIC_NAME]?.let { { Text(it.text()) } },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (vm.picReadOnly) {
+            OutlinedTextField(
+                d.picName, {}, readOnly = true, label = { Text(stringResource(R.string.flight_pic)) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            PilotNameField(stringResource(R.string.flight_pic), d.picName, vm::setPicName, names, error = e[FlightField.PIC_NAME]?.text())
+        }
+        if (d.role.hasP2) PilotNameField(stringResource(R.string.flight_p2), d.p2Name, vm::setP2Name, names)
 
         if (settings.recordTimes) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -416,6 +426,41 @@ private fun AirfieldAtLaunchDialog(fix: IgcFix, onDismiss: () -> Unit, onSave: (
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
+}
+
+/**
+ * A name to type, or to pick from those used before: the recent ones, a divider, then the rest. Tapping the field
+ * lists them all, and typing narrows both groups.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PilotNameField(label: String, value: String, onChange: (String) -> Unit, names: PilotNameChoices, error: String? = null) {
+    var open by remember { mutableStateOf(false) }
+    var typing by remember { mutableStateOf(false) }
+    val shown = if (typing) names.matching(value) else names
+    val expanded = open && (shown.recent.isNotEmpty() || shown.others.isNotEmpty())
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { open = it; typing = false }) {
+        OutlinedTextField(
+            value, { onChange(it); typing = true; open = true }, label = { Text(label) }, singleLine = true,
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded, Modifier.menuAnchor(ExposedDropdownMenuAnchorType.SecondaryEditable))
+            },
+            isError = error != null, supportingText = error?.let { { Text(it) } },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 280.dp)) {
+            @Composable
+            fun choice(name: String) = DropdownMenuItem(
+                text = { Text(name, style = MaterialTheme.typography.bodyLarge) },
+                onClick = { onChange(name); typing = false; open = false },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+            )
+            shown.recent.forEach { choice(it) }
+            if (shown.recent.isNotEmpty() && shown.others.isNotEmpty()) HorizontalDivider()
+            shown.others.forEach { choice(it) }
+        }
+    }
 }
 
 /** Shows what typed digits mean, for example 324 as = 3:24. */

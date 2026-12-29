@@ -27,6 +27,8 @@ data class PdfFlight(
     val witnessIdentifier: String? = null,
     /** The release height in the pilot's own unit, or null when not recorded. */
     val releaseHeight: Int? = null,
+    /** Who flew with the owner in command, printed ahead of the notes. */
+    val p2: String? = null,
 )
 
 /** The Settings and figures that shape an export. */
@@ -75,6 +77,15 @@ class LogbookLayout(val template: LogbookTemplate, private val options: PdfOptio
      */
     fun launchTypeText(name: String, flight: PdfFlight): String =
         flight.releaseHeight?.takeIf { options.recordReleaseHeight }?.let { "$name $it" } ?: name
+
+    /**
+     * The notes cell: the P2 as [p2] words it, such as "P2: Sam Student", then the notes on one line. There is no
+     * separate P2 column.
+     */
+    fun notesText(flight: PdfFlight, p2: (String) -> String): String = listOfNotNull(
+        flight.p2?.takeIf { it.isNotBlank() }?.let(p2),
+        flight.notes?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() },
+    ).joinToString(" · ")
 
     fun pageCount(flights: Int): Int = maxOf(1, (flights + template.rowsPerPage - 1) / template.rowsPerPage)
 

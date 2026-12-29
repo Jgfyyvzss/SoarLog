@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         EndorsementEntity::class,
         EndorsementImageEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class LogbookDatabase : RoomDatabase() {

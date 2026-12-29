@@ -93,6 +93,17 @@ class TotalsQueryTest {
         assertEquals(emptyMap<Role, RoleTotal>(), totals(FlightFilter(gliderIds = setOf("g2"), roles = setOf(Role.STUDENT))))
     }
 
+    @Test fun thePilotNamesAndFilterCoverPicAndP2() = runTest {
+        db.flightDao().update(db.flightDao().get("f4")!!.copy(p2Name = "Sam"))
+        db.flightDao().update(db.flightDao().get("f2")!!.copy(picName = "Sam"))
+        assertEquals(listOf(4, 2), listedLogNos(FlightFilter(pilotNames = setOf("Sam"))))
+        assertEquals(
+            "each name once, with its latest live flight",
+            listOf("Pat" to LocalDate.of(2026, 3, 5), "Sam" to LocalDate.of(2026, 3, 5)),
+            repo.observePilotNames().first().map { it.name to it.lastFlight },
+        )
+    }
+
     @Test fun releaseHeightRangeLeavesOutFlightsWithoutOne() = runTest {
         mapOf(1 to 2000, 2 to 900, 4 to 0).forEach { (n, h) -> db.flightDao().update(db.flightDao().get("f$n")!!.copy(releaseHeight = h)) }
         assertEquals(listOf(1), listedLogNos(FlightFilter(releaseMin = 1000)))

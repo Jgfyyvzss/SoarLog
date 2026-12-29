@@ -121,7 +121,7 @@ class LogbookPdfTest {
 
     @Test fun gfaRolesFollowTheInstructionSetting() {
         val t = template("gfa.json")
-        val flights = listOf(flight(1, Role.PIC, 60), flight(2, Role.STUDENT, 30), flight(3, Role.INSTRUCTOR, 20), flight(4, Role.COACH, 10), flight(5, Role.MUTUAL, 5))
+        val flights = listOf(flight(1, Role.PIC, 60), flight(2, Role.STUDENT, 30), flight(3, Role.INSTRUCTOR, 20), flight(4, Role.COACH, 10), flight(5, Role.MUTUAL, 5), flight(6, Role.MUTUAL_PIC, 7))
         fun totals(instructionPic: Boolean): Pair<Int, Int> {
             val layout = LogbookLayout(t, options(instructionPic))
             val page = layout.pages(flights.asSequence()).single()
@@ -129,10 +129,20 @@ class LogbookPdfTest {
             val inCom = layout.columns.indexOfFirst { it.title == listOf("In Com.") }
             return page.pageTotal.minutes[dual] to page.pageTotal.minutes[inCom]
         }
-        // Setting off: Instructor and Coach with Student in Dual/Inst.; PIC and Mutual in In Com.
-        assertEquals(30 + 20 + 10 to 60 + 5, totals(false))
+        // Setting off: Instructor and Coach with Student and Mutual-P2 in Dual/Inst.; PIC and Mutual-PIC in In Com.
+        assertEquals(30 + 5 + 20 + 10 to 60 + 7, totals(false))
         // Setting on: Instructor and Coach move to In Com.
-        assertEquals(30 to 60 + 5 + 20 + 10, totals(true))
+        assertEquals(30 + 5 to 60 + 7 + 20 + 10, totals(true))
+    }
+
+    @Test fun theP2PrintsAheadOfTheNotes() {
+        val layout = LogbookLayout(template("gfa.json"), options())
+        val f = flight(1, Role.INSTRUCTOR, 20)
+        fun text(f: PdfFlight) = layout.notesText(f) { "P2: $it" }
+        assertEquals("P2: Sam · Stalls and spins", text(f.copy(p2 = "Sam", notes = " Stalls\nand  spins ")))
+        assertEquals("P2: Sam", text(f.copy(p2 = "Sam", notes = " ")))
+        assertEquals("Stalls", text(f.copy(notes = "Stalls")))
+        assertEquals("", text(f))
     }
 
     @Test fun anEmptyExportStillHasOnePage() {

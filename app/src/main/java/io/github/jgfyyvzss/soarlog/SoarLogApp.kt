@@ -31,11 +31,12 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SoarLogApp : Application() {
     val database by lazy { testDatabase ?: LogbookDatabase.build(this) }
-    val repository by lazy { LogbookRepository(database) }
+    val repository by lazy { LogbookRepository(database, profileName = { profileName() }) }
     val witness by lazy { WitnessRepository(database) }
     val witnessPhoto by lazy { WitnessPhoto(this) }
     val endorsements by lazy { EndorsementRepository(database) }
@@ -52,7 +53,7 @@ class SoarLogApp : Application() {
             api = weglideApi,
         )
     }
-    val csv by lazy { CsvService(database, aircraftName = { id -> aircraft.find(id)?.name }) }
+    val csv by lazy { CsvService(database, aircraftName = { id -> aircraft.find(id)?.name }, profileName = { profileName() }) }
     /**
      * Received IGC files, kept for a week for logging and uploading; see [IgcLibrary]. The files go in
      * `Android/media/<package>`, where file managers can see and copy them; their details stay in the no-backup
@@ -85,6 +86,9 @@ class SoarLogApp : Application() {
     val uploadSelection = UploadSelection()
     /** The one unfinished logger download, kept out of Android's Auto Backup. */
     val loggerPartial by lazy { FilePartialDownload(File(noBackupFilesDir, "lxnav.part")) }
+
+    /** The logbook owner's name as it is now in Settings, or blank. */
+    private suspend fun profileName(): String = settings.settings.first().pilotName
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var schedulerStarted = false

@@ -17,7 +17,7 @@ class FilterAndTotalsTest {
         val f = FlightFilter(
             gliderIds = setOf("g"), gliderTypes = setOf("ask 21"), airfieldIds = setOf("a"), clubIds = setOf("c"), launchTypeIds = setOf("lt"),
             dateFrom = LocalDate.of(2026, 1, 1), dateTo = LocalDate.of(2026, 12, 31),
-            roles = setOf(Role.INSTRUCTOR), picNames = setOf("Pat"), durationMin = 30, durationMax = 300,
+            roles = setOf(Role.INSTRUCTOR), pilotNames = setOf("Pat"), durationMin = 30, durationMax = 300,
             releaseMin = 1000, releaseMax = 2500,
             launchFrom = ClockTime.parse("10:00"), launchTo = ClockTime.parse("12:30"),
             landingFrom = ClockTime.parse("13:00"), landingTo = ClockTime.parse("18:00"),
@@ -28,14 +28,14 @@ class FilterAndTotalsTest {
         assertEquals(
             "f.deleted_at IS NULL AND f.glider_id IN (?) AND f.glider_id IN (SELECT id FROM glider WHERE LOWER(TRIM(type)) IN (?)) AND " +
                 "f.airfield_id IN (?) AND f.club_id IN (?) AND f.launch_type_id IN (?) AND f.date >= ? AND f.date <= ? AND " +
-                "f.role IN (?) AND f.pic_name IN (?) AND f.duration_minutes >= ? AND f.duration_minutes <= ? AND " +
+                "f.role IN (?) AND (f.pic_name IN (?) OR f.p2_name IN (?)) AND f.duration_minutes >= ? AND f.duration_minutes <= ? AND " +
                 "f.release_height >= ? AND f.release_height <= ? AND " +
                 "f.launch_time >= ? AND f.launch_time <= ? AND f.landing_time >= ? AND f.landing_time <= ? AND " +
                 "f.landing_airfield_id IN (?) AND f.landing_place LIKE ? ESCAPE '\\' AND f.notes LIKE ? ESCAPE '\\'",
             w.sql,
         )
         assertEquals(
-            listOf("g", "ask 21", "a", "c", "lt", "2026-01-01", "2026-12-31", "INSTRUCTOR", "Pat", 30, 300, 1000, 2500,
+            listOf("g", "ask 21", "a", "c", "lt", "2026-01-01", "2026-12-31", "INSTRUCTOR", "Pat", "Pat", 30, 300, 1000, 2500,
                 "10:00", "12:30", "13:00", "18:00", "la", "%paddock%", "%ridge%"),
             w.args,
         )
@@ -176,6 +176,28 @@ class FilterAndTotalsTest {
         // Combined still counts each flight once.
         assertEquals(Totals.table(flights, openings, false, false).combined, t.combined)
         assertTrue(t.picIncludesInstruction)
+    }
+
+    @Test fun mutualPicAlwaysCountsAsPicAndOnceInCombined() {
+        val withMutual = flights + (Role.MUTUAL_PIC to RoleTotal(50, 2))
+        val balances = openings + (Role.MUTUAL_PIC to RoleTotal(500, 20))
+        val off = Totals.table(withMutual, balances, filterActive = false, instructionCountsAsPic = false)
+        assertEquals(RoleTotal(6600 + 550, 310 + 22), off.rows[Role.PIC])
+        assertEquals(RoleTotal(550, 22), off.rows[Role.MUTUAL_PIC])
+        assertEquals("Mutual-P2 stays out of PIC", RoleTotal(60, 2), off.rows[Role.MUTUAL])
+        val before = Totals.table(flights, openings, false, false).combined
+        assertEquals(before + RoleTotal(550, 22), off.combined)
+
+        val on = Totals.table(withMutual, balances, filterActive = false, instructionCountsAsPic = true)
+        assertEquals(RoleTotal(6600 + 550 + 90 + 30, 310 + 22 + 6 + 1), on.rows[Role.PIC])
+        assertEquals(off.combined, on.combined)
+    }
+
+    @Test fun thePilotFilterMatchesEitherName() {
+        val w = FilterSql.where(FlightFilter(pilotNames = setOf("Sam", "Pat")))
+        assertEquals("f.deleted_at IS NULL AND (f.pic_name IN (?,?) OR f.p2_name IN (?,?))", w.sql)
+        assertEquals(listOf<Any>("Pat", "Sam", "Pat", "Sam"), w.args)
+        assertEquals(listOf(FilterField.PILOT), FilterField.usedBy(FlightFilter(pilotNames = setOf("Sam"))))
     }
 
     @Test fun emptyLogbookHasZeroRows() {

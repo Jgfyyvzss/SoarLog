@@ -115,7 +115,7 @@
       "additionalProperties": false
     },
 
-    "role": { "enum": ["PIC", "STUDENT", "INSTRUCTOR", "COACH", "MUTUAL"] },
+    "role": { "enum": ["PIC", "STUDENT", "INSTRUCTOR", "COACH", "MUTUAL_PIC", "MUTUAL"] },
 
     "column": {
       "type": "object",

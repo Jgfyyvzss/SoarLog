@@ -14,6 +14,9 @@
     <string name="msg_launch_type_required">Wähle eine Startart</string>
     <string name="msg_pic_required">Gib den verantwortlichen Piloten ein</string>
     <string name="msg_pic_other_required">Gib den Namen des verantwortlichen Piloten ein</string>
+    <string name="msg_pic_is_owner">Gib bei einem Flug als %1$s den anderen Piloten als verantwortlichen Piloten ein, nicht dich selbst</string>
+    <string name="msg_p2_blank">P2 ist leer</string>
+    <string name="msg_p2_is_owner">P2 ist dein eigener Name</string>
     <string name="msg_time_format">Gib eine Uhrzeit im 24-Stunden-Format ein, zum Beispiel 1305</string>
     <string name="msg_release_height_format">Gib die Höhe als ganze Zahl ein, höchstens 5 Ziffern, zum Beispiel 2000</string>
     <string name="msg_landing_after_launch">Die Landung muss nach dem Start liegen</string>
@@ -58,9 +61,13 @@
     <string name="msg_csv_expect_duration_range">zwischen 1 Minute und 24:00</string>
     <string name="msg_csv_expect_registration">ein Segelflugzeug-Kennzeichen</string>
     <string name="msg_csv_expect_airfield">ein Flugplatzname</string>
-    <string name="msg_csv_expect_role">PIC, STUDENT, INSTRUCTOR, COACH oder MUTUAL</string>
+    <string name="msg_csv_expect_role">PIC, STUDENT, INSTRUCTOR, COACH, MUTUAL_PIC oder MUTUAL</string>
     <string name="msg_csv_expect_launch_type">eines von %1$s</string>
     <string name="msg_csv_expect_pic">der Name des verantwortlichen Piloten in einer %1$s-Zeile</string>
+    <string name="msg_csv_expect_no_p2">leer in einer %1$s-Zeile</string>
+    <string name="msg_csv_p2_blank">Zeilen ohne P2 bei einem Flug als Fluglehrer, Coach oder Gegenseitig-PIC: %1$d</string>
+    <string name="msg_csv_p2_is_owner">Zeilen mit deinem eigenen Namen als P2: %1$d</string>
+    <string name="msg_csv_pic_is_owner">Zeilen mit deinem eigenen Namen als verantwortlicher Pilot bei einem Flug als Flugschüler oder Gegenseitig-P2: %1$d</string>
     <string name="msg_csv_expect_time">HH:MM</string>
     <string name="msg_csv_expect_release_height">eine ganze Zahl, 0 bis 99999</string>
     <string name="msg_csv_expect_after_launch">eine Zeit nach der Startzeit %1$s</string>

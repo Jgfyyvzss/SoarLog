@@ -286,12 +286,12 @@ private fun BackupGlider.toEntity() = GliderEntity(
 )
 
 private fun FlightEntity.toBackup() = BackupFlight(
-    id, logNo, date, durationMinutes, gliderId, airfieldId, clubId, launchTypeId, role, picName, launchTime, landingTime,
+    id, logNo, date, durationMinutes, gliderId, airfieldId, clubId, launchTypeId, role, picName, p2Name, launchTime, landingTime,
     landingAirfieldId, landingPlace, releaseHeight, notes, source, importBatchId, updatedAt.iso(), deletedAt?.iso(),
     witnessSignoffId, witnessSeal,
 )
 private fun BackupFlight.toEntity() = FlightEntity(
-    id, logNo, date, durationMinutes, gliderId, airfieldId, clubId, launchTypeId, role, picName, launchTime, landingTime,
+    id, logNo, date, durationMinutes, gliderId, airfieldId, clubId, launchTypeId, role, picName, p2Name, launchTime, landingTime,
     landingAirfieldId, landingPlace, releaseHeight, notes, source, importBatchId, updatedAt.ms(), deletedAt?.ms(),
     witnessSignoffId, witnessSeal,
 )

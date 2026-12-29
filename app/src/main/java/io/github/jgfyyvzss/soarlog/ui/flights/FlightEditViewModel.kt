@@ -14,12 +14,15 @@ import io.github.jgfyyvzss.soarlog.core.LandingChoice
 import io.github.jgfyyvzss.soarlog.core.ReleaseHeight
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.PicName
+import io.github.jgfyyvzss.soarlog.core.PilotNameChoices
+import io.github.jgfyyvzss.soarlog.core.PilotNames
 import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.igc.IgcMatching
 import io.github.jgfyyvzss.soarlog.core.igc.IgcSegment
 import io.github.jgfyyvzss.soarlog.core.igc.LandingMatch
 import io.github.jgfyyvzss.soarlog.core.igc.MatchPlace
 import io.github.jgfyyvzss.soarlog.core.igc.NearbyPlace
+import io.github.jgfyyvzss.soarlog.core.withRole
 import io.github.jgfyyvzss.soarlog.data.ClubEntity
 import io.github.jgfyyvzss.soarlog.data.FlightEntity
 import io.github.jgfyyvzss.soarlog.data.FlightSource
@@ -30,6 +33,7 @@ import io.github.jgfyyvzss.soarlog.data.SettingsRepository
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -80,6 +84,8 @@ class FlightEditViewModel(
     private var warningsShownFor: FlightDraft? = null
     private var witnessChangeConfirmedFor: FlightDraft? = null
     private var profileName = ""
+    /** The pilot is typing the pilot in command, so the field stays open even when the text reaches the profile name. */
+    private var picTyped by mutableStateOf(false)
     /** A launch type the pilot picked is never replaced by an airfield's default. */
     private var launchTypeChosen = id != null || review != null
 
@@ -87,6 +93,15 @@ class FlightEditViewModel(
 
     /** The name of a glider the review will create, while the draft still points at it. */
     val reviewGliderLabel: String? get() = review?.takeIf { draft.gliderId == it.initial.gliderId }?.gliderLabel
+
+    /** The owner commands and the field holds the profile name, so there is nothing to type (spec: Names on a flight). */
+    val picReadOnly: Boolean
+        get() = !draft.role.picIsSomeoneElse && !picTyped && PicName.isOwner(draft.picName, profileName)
+
+    /** The names offered for the pilot in command and the P2. */
+    val pilotNames = combine(repo.observePilotNames(), settingsRepo.settings) { used, s ->
+        PilotNames.choices(used, s.pilotName, LocalDate.now())
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, PilotNameChoices())
 
     val settings = settingsRepo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
     val gliders = repo.observeGliders().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -194,6 +209,7 @@ class FlightEditViewModel(
         launchTypeId = launchTypeId,
         role = Role.valueOf(role),
         picName = picName,
+        p2Name = p2Name ?: "",
         launchTimeText = launchTime ?: "",
         landingTimeText = landingTime ?: "",
         landingChoice = when {
@@ -222,7 +238,11 @@ class FlightEditViewModel(
         launchTypeChosen = true
         edit(FlightField.LAUNCH_TYPE) { it.copy(launchTypeId = id) }
     }
-    fun setPicName(text: String) = edit(FlightField.PIC_NAME) { it.copy(picName = text) }
+    fun setPicName(text: String) {
+        picTyped = true
+        edit(FlightField.PIC_NAME) { it.copy(picName = text) }
+    }
+    fun setP2Name(text: String) = edit(null) { it.copy(p2Name = text) }
     fun setNotes(text: String) = edit(null) { it.copy(notes = text) }
     fun setLandingChoice(choice: LandingChoice) = edit(null) { it.copy(landingChoice = choice) }
         .also { errors = errors - FlightField.LANDING_AIRFIELD - FlightField.LANDING_PLACE }
@@ -274,8 +294,9 @@ class FlightEditViewModel(
         }
     }
 
-    fun setRole(role: Role) = edit(FlightField.PIC_NAME) {
-        it.copy(role = role, picName = PicName.afterRoleChange(it.picName, role, profileName))
+    fun setRole(role: Role) {
+        picTyped = false
+        edit(FlightField.PIC_NAME) { it.withRole(role, profileName) }
     }
 
     /** When both times are valid, the duration is pre-filled from them and can still be edited. */

@@ -13,5 +13,6 @@
     <string name="totals_role">Role</string>
     <string name="totals_combined">Combined</string>
     <string name="totals_filtered">Filter active: only matching flights count, and opening balances are left out.</string>
-    <string name="totals_pic_includes">* PIC also includes Instructor and Coach flights.</string>
+    <string name="totals_pic_includes">* PIC also includes Instructor, Coach and Mutual-PIC flights.</string>
+    <string name="totals_pic_includes_mutual">* PIC also includes Mutual-PIC flights.</string>
 </resources>

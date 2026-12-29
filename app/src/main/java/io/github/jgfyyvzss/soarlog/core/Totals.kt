@@ -21,8 +21,9 @@ data class TotalsTable(
 object Totals {
     /**
      * Builds the grid from the pilot's flights per role. With no filter active, each role adds its opening
-     * balance; with a filter, only matching flights count. When [instructionCountsAsPic] is on, the PIC row
-     * also includes Instructor and Coach, opening balances included. Combined counts each flight once.
+     * balance; with a filter, only matching flights count. The PIC row always includes Mutual-PIC as well, and
+     * Instructor and Coach when [instructionCountsAsPic] is on, opening balances included. Combined counts each
+     * flight once.
      */
     fun table(
         flights: Map<Role, RoleTotal>,
@@ -35,11 +36,8 @@ object Totals {
             if (filterActive) own else own + (openingBalances[role] ?: RoleTotal())
         }
         val combined = buckets.values.fold(RoleTotal()) { a, b -> a + b }
-        val rows = if (instructionCountsAsPic) {
-            buckets + (Role.PIC to buckets.getValue(Role.PIC) + buckets.getValue(Role.INSTRUCTOR) + buckets.getValue(Role.COACH))
-        } else {
-            buckets
-        }
+        val inCommand = listOf(Role.PIC, Role.MUTUAL_PIC) + if (instructionCountsAsPic) listOf(Role.INSTRUCTOR, Role.COACH) else emptyList()
+        val rows = buckets + (Role.PIC to inCommand.map { buckets.getValue(it) }.reduce { a, b -> a + b })
         return TotalsTable(rows, combined, includesOpeningBalances = !filterActive, picIncludesInstruction = instructionCountsAsPic)
     }
 }

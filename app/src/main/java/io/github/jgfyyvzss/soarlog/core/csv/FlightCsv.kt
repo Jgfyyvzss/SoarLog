@@ -6,6 +6,7 @@ import io.github.jgfyyvzss.soarlog.core.Keys
 import io.github.jgfyyvzss.soarlog.core.ReleaseHeight
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.MsgKey
+import io.github.jgfyyvzss.soarlog.core.PicName
 import io.github.jgfyyvzss.soarlog.core.msg
 import io.github.jgfyyvzss.soarlog.core.Role
 import java.time.LocalDate
@@ -18,6 +19,8 @@ data class KnownNames(
     val launchTypes: Map<String, String> = emptyMap(),
     val launchTypeNames: List<String> = emptyList(),
     val liveLogNumbers: Set<Int> = emptySet(),
+    /** The logbook owner's name from the pilot profile, or blank; rows naming the owner as the other pilot are warned about. */
+    val profileName: String = "",
 )
 
 /** One valid flights.csv row, with names as written and not yet resolved to records. */
@@ -34,6 +37,8 @@ data class ParsedFlight(
     val role: Role,
     /** Null when blank on a PIC, Instructor or Coach row, so the profile name applies. */
     val pic: String?,
+    /** Null when blank, or on a role without a P2. */
+    val p2: String?,
     val launchTime: ClockTime?,
     val landingTime: ClockTime?,
     val landingAirfield: String?,
@@ -86,7 +91,7 @@ data class FlightImport(
 /** flights.csv from Appendix C. */
 object FlightCsv {
     val exportColumns = listOf(
-        "log_no", "date", "glider", "airfield", "club", "launch_type", "role", "pic", "duration",
+        "log_no", "date", "glider", "airfield", "club", "launch_type", "role", "pic", "p2", "duration",
         "launch_time", "landing_time", "landing_airfield", "landing_place", "release_height", "notes",
     )
     /**
@@ -101,7 +106,7 @@ object FlightCsv {
     /** One exported row, already turned into names and text. */
     data class ExportRow(
         val logNo: Int, val date: String, val glider: String, val airfield: String, val club: String?, val launchType: String,
-        val role: String, val pic: String, val durationMinutes: Int, val launchTime: String?, val landingTime: String?,
+        val role: String, val pic: String, val p2: String?, val durationMinutes: Int, val launchTime: String?, val landingTime: String?,
         val landingAirfield: String?, val landingPlace: String?, val releaseHeight: Int?, val notes: String?,
         val witnessedBy: String? = null, val witnessedOn: String? = null,
     )
@@ -111,7 +116,7 @@ object FlightCsv {
         if (witness) exportColumns + witnessColumns else exportColumns,
         rows.map {
             listOf(
-                it.logNo.toString(), it.date, it.glider, it.airfield, it.club.orEmpty(), it.launchType, it.role, it.pic,
+                it.logNo.toString(), it.date, it.glider, it.airfield, it.club.orEmpty(), it.launchType, it.role, it.pic, it.p2.orEmpty(),
                 Durations.formatHm(it.durationMinutes), it.launchTime.orEmpty(), it.landingTime.orEmpty(),
                 it.landingAirfield.orEmpty(), it.landingPlace.orEmpty(), it.releaseHeight?.toString().orEmpty(), it.notes.orEmpty(),
             ) + if (witness) listOf(it.witnessedBy.orEmpty(), it.witnessedOn.orEmpty()) else emptyList()
@@ -130,7 +135,7 @@ object FlightCsv {
         required.filter { !table.has(it) }.forEach { errors += CsvError(1, it, null, msg(MsgKey.CSV_EXPECT_COLUMN, it)) }
         if (errors.isNotEmpty()) return FlightImport(emptyList(), errors, emptyList(), emptyMap(), emptyMap(), 0, false, 0)
 
-        val warnings = table.unknownColumns.map { msg(MsgKey.CSV_UNUSED_COLUMN, it) }
+        val warnings = table.unknownColumns.mapTo(mutableListOf()) { msg(MsgKey.CSV_UNUSED_COLUMN, it) }
         val hasLogNo = table.has("log_no")
         val columns = exportColumns.filter { table.has(it) }.toSet()
         val existing = mutableSetOf<Int>()
@@ -140,6 +145,9 @@ object FlightCsv {
         val seenLogNos = mutableMapOf<Int, Int>()
         var needLaunchType = 0
         var needProfile = 0
+        var blankP2 = 0
+        var ownerP2 = 0
+        var ownerPic = 0
         val launchTypeList = known.launchTypeNames.joinToString(", ")
 
         for (r in table.rows) {
@@ -177,6 +185,12 @@ object FlightCsv {
             // Overwriting with no pic column keeps the flight's own pilot in command, so only a written blank fails.
             val keepsPic = logNo != null && logNo in known.liveLogNumbers && !table.has("pic")
             if (pic == null && role != null && role.picIsSomeoneElse && !keepsPic) err("pic", "", msg(MsgKey.CSV_EXPECT_PIC, role.name))
+            // The owner is always aboard, so their own name as P2 on a role without one says nothing and is dropped.
+            val p2Cell = r["p2"].ifEmpty { null }
+            val p2 = p2Cell?.takeIf { role?.hasP2 == true }
+            if (p2Cell != null && role != null && !role.hasP2 && !PicName.isOwner(p2Cell, known.profileName)) {
+                err("p2", p2Cell, msg(MsgKey.CSV_EXPECT_NO_P2, role.name))
+            }
             val launch = r["launch_time"].let { cell ->
                 if (cell.isEmpty()) null else ClockTime.parse(cell) ?: run { err("launch_time", cell, msg(MsgKey.CSV_EXPECT_TIME)); null }
             }
@@ -199,15 +213,23 @@ object FlightCsv {
             if (errors.size > before) continue
             if (launchTypeCell.isEmpty()) needLaunchType++
             if (pic == null) needProfile++
+            if (pic != null && role!!.picIsSomeoneElse && PicName.isOwner(pic, known.profileName)) ownerPic++
+            // Overwriting with no p2 column keeps the flight's own P2, so such a row is not counted as blank.
+            val keepsP2 = logNo != null && logNo in existing && !table.has("p2")
+            if (role!!.hasP2 && p2 == null && !keepsP2) blankP2++
+            if (p2 != null && PicName.isOwner(p2, known.profileName)) ownerP2++
             if (Keys.registrationKey(glider) !in known.gliderKeys) unmatchedGliders.putIfAbsent(Keys.registrationKey(glider), glider)
             listOfNotNull(airfield, landingAirfield).forEach { a ->
                 if (Keys.nameKey(a) !in known.airfieldKeys) unmatchedAirfields.putIfAbsent(Keys.nameKey(a), a)
             }
             flights += ParsedFlight(
-                r.number, logNo, date!!, duration!!, glider, airfield, r["club"].ifEmpty { null }, launchTypeId, role!!, pic,
+                r.number, logNo, date!!, duration!!, glider, airfield, r["club"].ifEmpty { null }, launchTypeId, role, pic, p2,
                 launch, landing, landingAirfield, landingPlace, releaseHeight, r["notes"].ifEmpty { null },
             )
         }
+        if (ownerPic > 0) warnings += msg(MsgKey.CSV_PIC_IS_OWNER, ownerPic)
+        if (blankP2 > 0) warnings += msg(MsgKey.CSV_P2_BLANK, blankP2)
+        if (ownerP2 > 0) warnings += msg(MsgKey.CSV_P2_IS_OWNER, ownerP2)
         if (table.rows.isEmpty()) errors += CsvError(2, null, null, msg(MsgKey.CSV_EXPECT_FLIGHT_ROW))
         return FlightImport(
             flights, errors, warnings, unmatchedGliders, unmatchedAirfields, needLaunchType, !hasLogNo, needProfile,

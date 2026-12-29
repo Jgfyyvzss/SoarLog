@@ -2,9 +2,12 @@ package io.github.jgfyyvzss.soarlog.core.backup
 
 import io.github.jgfyyvzss.soarlog.core.Msg
 import io.github.jgfyyvzss.soarlog.core.MsgKey
+import io.github.jgfyyvzss.soarlog.core.Role
 import io.github.jgfyyvzss.soarlog.core.msg
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -32,12 +35,31 @@ object BackupCodec {
      * Upgrades from each older zip format version to the next, applied in order; the .json versions before 3 are
      * refused with the way back through an older app. Version 4 only adds fields that default to empty (no airfield
      * codes), so 3 to 4 only sets the version. Version 5 likewise only adds the flight release height and the Record
-     * release height setting, which a version 4 file cannot hold, so 4 to 5 only sets the version too.
+     * release height setting, which a version 4 file cannot hold, so 4 to 5 only sets the version too. Version 6 adds
+     * the P2 name, empty by default, and the role MUTUAL_PIC, whose opening balance 5 to 6 adds: without the row,
+     * a balance entered after a Restore would have nowhere to go.
      */
     private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(
         3 to { json -> JsonObject(json + ("format_version" to JsonPrimitive(4))) },
         4 to { json -> JsonObject(json + ("format_version" to JsonPrimitive(5))) },
+        5 to { json -> JsonObject(json + ("format_version" to JsonPrimitive(6)) + ("opening_balances" to withMutualPic(json["opening_balances"]))) },
     )
+
+    /**
+     * The opening balances with a zero MUTUAL_PIC one, unless there is one already. It carries the oldest time, as the
+     * seeded rows do, so a Merge never puts it over a balance the pilot entered. Anything but an array is passed on
+     * for decoding to refuse.
+     */
+    private fun withMutualPic(balances: JsonElement?): JsonElement {
+        val rows: List<JsonElement> = when (balances) {
+            null -> emptyList()
+            is JsonArray -> balances
+            else -> return balances
+        }
+        val role = JsonPrimitive(Role.MUTUAL_PIC.name)
+        if (rows.any { (it as? JsonObject)?.get("role") == role }) return JsonArray(rows)
+        return JsonArray(rows + JsonObject(mapOf("role" to role, "updated_at" to JsonPrimitive(BackupTime.toIso(0)))))
+    }
 
     /** Sorts every array by id (opening balances by role, club links by id), as the stable output requires. */
     fun sorted(file: BackupFile): BackupFile = file.copy(

@@ -12,9 +12,10 @@ const val BACKUP_FORMAT = "glider-logbook-backup"
  * Version 3 is the first zip (docs/Endorsements.md): the images moved out of the JSON into the zip. Versions 1 and 2
  * were single .json files and are refused; an app that only knows version 2 refuses a version 3 file. Version 4
  * (OGN import) adds the airfield `code` and the flight source OGN, so an app that only knows version 3 refuses it
- * rather than dropping codes or failing on the source.
+ * rather than dropping codes or failing on the source. Version 5 adds the release height, and version 6 the flight's
+ * P2 name and the role MUTUAL_PIC.
  */
-const val BACKUP_FORMAT_VERSION = 5
+const val BACKUP_FORMAT_VERSION = 6
 const val FIRST_ZIP_FORMAT_VERSION = 3
 /** The last app version that restores a .json backup, named in the refusal. To be confirmed when the zip ships. */
 const val LAST_JSON_BACKUP_APP = "0.2.0"
@@ -110,6 +111,8 @@ data class BackupFlight(
     @SerialName("launch_type_id") val launchTypeId: String,
     val role: String,
     @SerialName("pic_name") val picName: String,
+    /** Null for a role without a P2, or when none was entered; from format version 6. */
+    @SerialName("p2_name") val p2Name: String? = null,
     @SerialName("launch_time") val launchTime: String? = null,
     @SerialName("landing_time") val landingTime: String? = null,
     @SerialName("landing_airfield_id") val landingAirfieldId: String? = null,
